@@ -197,6 +197,10 @@ final class AppModel: ObservableObject {
     /// Missing means follow the source and show its emoji. Only explicit
     /// overrides are persisted so newly imported schemes retain their design.
     @Published var ruleGroupEmojisEnabled: [String: Bool] = [:]
+    /// Schemes whose groups without an emoji get a recognised one. Only `true`
+    /// is stored: on for new imports, off for schemes that existed before, so
+    /// renaming never changes a client's selected groups without a choice.
+    @Published var ruleGroupEmojiAutofill: [String: Bool] = [:]
     @Published var excludedNodeIDs: Set<UUID> = [] {
         didSet { nodeSelectionCache = nil }
     }
@@ -254,6 +258,11 @@ final class AppModel: ObservableObject {
     private static let cloudFailureBackoff: TimeInterval = 600
     private var lastCloudSyncFailureAt: Date?
     private var compactedLocalBackups = false
+    /// `state.json` exists but could not even be read at launch: protected
+    /// data is unavailable before first unlock, and iOS can prewarm Tower
+    /// then. Until it is read or kept aside, nothing may replace it, and the
+    /// empty state must not sync to iCloud as if everything had been deleted.
+    private var launchSnapshotUnread = false
     /// Why and how each sync ran, never what was synced: no names, links or
     /// credentials. Visible in Console and in Instruments' os_log table.
     private static let cloudLog = Logger(subsystem: "com.jzb.tower", category: "CloudSync")
@@ -296,6 +305,7 @@ final class AppModel: ObservableObject {
         let groups: [String: Set<String>]
         let customizations: [String: RuleSchemeCustomization]
         let emojis: [String: Bool]
+        let emojiAutofill: [String: Bool]
         let flows: [CustomRuleFlow]
         let tailnets: [TailnetConnection]
         let tailnetKeyRevision: Int
@@ -312,6 +322,7 @@ final class AppModel: ObservableObject {
         let target: ClientTarget
         let mode: ExportContentMode
         let supportedKinds: Set<ProxyKind>?
+        let surgeDialect: SurgeDialect
     }
     private var requestInputs: RequestInputs?
     private var requestCache: [RequestVariant: ConfigurationRequest] = [:]
@@ -431,6 +442,7 @@ final class AppModel: ObservableObject {
         let counts: RuleCountInputs
         let selectedGroups: [String: Set<String>]
         let emojis: [String: Bool]
+        let emojiAutofill: [String: Bool]
     }
     private var rulePresentationInputs: RulePresentationInputs?
 
@@ -439,7 +451,8 @@ final class AppModel: ObservableObject {
             counts: RuleCountInputs(schemes: importedSchemes, customizations: ruleSchemeCustomizations,
                                     flows: customRuleFlows, localRuleSets: localRuleSets),
             selectedGroups: selectedRuleGroups,
-            emojis: ruleGroupEmojisEnabled
+            emojis: ruleGroupEmojisEnabled,
+            emojiAutofill: ruleGroupEmojiAutofill
         )
     }
 
@@ -553,11 +566,20 @@ final class AppModel: ObservableObject {
                         )
                     }
                     let kinds: [ProxyKind] = [.shadowsocks, .trojan, .vmess, .vless, .hysteria2, .anytls]
+                    // Like a real airport: an announcement above the nodes, and
+                    // names that say nothing about where a node is.
+                    let realShape = ProcessInfo.processInfo.environment["TOWER_FIXTURE_ANNOUNCEMENT"] == "1"
+                    if realShape {
+                        snapshot.subscriptions[0].usage?.notices = [
+                            "官网：example.invalid，请收藏备用地址。",
+                            "本月起流量每月 1 号重置，到期前 3 天会邮件提醒，节点异常请在群里反馈。"
+                        ]
+                    }
                     snapshot.nodes = (0..<count).map { index in
                         ProxyNode(sourceID: index < count - count / 25
                                     ? snapshot.subscriptions[(index / regions.count) % sourceCount].id : nil,
                                   kind: kinds[(index / regions.count) % kinds.count],
-                                  name: "\(regions[index % regions.count]) · Perf \(index)",
+                                  name: realShape ? "Node \(index) · IEPL" : "\(regions[index % regions.count]) · Perf \(index)",
                                   server: "192.0.2.1", port: 443,
                                   cipher: "chacha20-ietf-poly1305", password: "fixture",
                                   uuid: "5d1c3d8f-77b7-45c7-98c7-6fa54d37766e", tls: true, rawURI: "ss://fixture")
@@ -625,8 +647,8 @@ final class AppModel: ObservableObject {
             nodes = demo.nodes
             selectedPresetID = demo.selectedPresetID
             selectedTarget = demo.selectedTarget
-        } else if let snapshot = try? self.persistence.load() {
-            apply(snapshot)
+        } else {
+            loadLaunchSnapshot()
         }
         // Nothing has been built from rules yet, so the caches follow these.
         recordRuleInputs()
@@ -1003,6 +1025,7 @@ final class AppModel: ObservableObject {
         selectedRuleGroups[scheme.id] = nil
         ruleSchemeCustomizations[scheme.id] = nil
         ruleGroupEmojisEnabled[scheme.id] = nil
+        ruleGroupEmojiAutofill[scheme.id] = nil
         customRuleFlows.removeAll { $0.schemeID == scheme.id }
         showToast(
             String(localized: "已恢复初始规则"),
@@ -1029,6 +1052,7 @@ final class AppModel: ObservableObject {
         if !ruleGroupEmojisAreEnabled(for: scheme) {
             ruleGroupEmojisEnabled[saved.id] = false
         }
+        ruleGroupEmojiAutofill[saved.id] = ruleGroupEmojiAutofill[scheme.id]
         selectedPresetID = saved.id
         persist()
         return saved
@@ -1057,6 +1081,7 @@ final class AppModel: ObservableObject {
     ) throws -> RuleScheme {
         let previousSelection = selectedRuleGroups[scheme.id]
         let previousEmojiPreference = ruleGroupEmojisEnabled[scheme.id]
+        let previousAutofill = ruleGroupEmojiAutofill[scheme.id]
         let disabledFlows = customRuleFlows.filter {
             $0.schemeID == scheme.id && !$0.isEnabled
         }
@@ -1095,6 +1120,7 @@ final class AppModel: ObservableObject {
         }
         ruleSchemeCustomizations[saved.id] = nil
         ruleGroupEmojisEnabled[saved.id] = previousEmojiPreference
+        ruleGroupEmojiAutofill[saved.id] = previousAutofill
 
         // Enabled flows are already materialized into the editable graph and
         // therefore into `saved`; retaining them would emit every rule twice.
@@ -1121,6 +1147,15 @@ final class AppModel: ObservableObject {
 
     func ruleGroupEmojisAreEnabled(for scheme: RuleScheme) -> Bool {
         ruleGroupEmojisEnabled[scheme.id] ?? true
+    }
+
+    func ruleGroupEmojiAutofillEnabled(for scheme: RuleScheme) -> Bool {
+        ruleGroupEmojiAutofill[scheme.id] ?? false
+    }
+
+    func setRuleGroupEmojiAutofill(_ enabled: Bool, for scheme: RuleScheme) {
+        ruleGroupEmojiAutofill[scheme.id] = enabled ? true : nil
+        persist()
     }
 
     func setRuleGroupEmojisEnabled(_ enabled: Bool, for scheme: RuleScheme) {
@@ -1781,7 +1816,8 @@ final class AppModel: ObservableObject {
 
     func effectiveScheme(_ scheme: RuleScheme) -> RuleScheme {
         materializedScheme(scheme)
-            .withGroupEmojis(ruleGroupEmojisAreEnabled(for: scheme))
+            .withGroupEmojis(ruleGroupEmojisAreEnabled(for: scheme),
+                             autofill: ruleGroupEmojiAutofillEnabled(for: scheme))
     }
 
     /// True once every list a scheme references is available locally.
@@ -1824,6 +1860,8 @@ final class AppModel: ObservableObject {
         try Task.checkCancellation()
         guard ruleOperationGeneration == generation, ruleImportToken == token else { throw CancellationError() }
         importedSchemes.append(result.scheme)
+        // New imports get recognised emoji filled in; see ruleGroupEmojiAutofill.
+        ruleGroupEmojiAutofill[result.scheme.id] = true
         selectedPresetID = result.scheme.id
         persist()
 
@@ -1903,6 +1941,7 @@ final class AppModel: ObservableObject {
         selectedRuleGroups[scheme.id] = nil
         ruleSchemeCustomizations[scheme.id] = nil
         ruleGroupEmojisEnabled[scheme.id] = nil
+        ruleGroupEmojiAutofill[scheme.id] = nil
         customRuleFlows.removeAll { $0.schemeID == scheme.id }
         let retainedURLs = Set(
             ruleSchemes.flatMap { effectiveScheme($0).remoteRulesetURLs }
@@ -3346,9 +3385,12 @@ final class AppModel: ObservableObject {
     func configuration(
         target: ClientTarget? = nil,
         contentMode: ExportContentMode? = nil,
-        supportedKindsOverride: Set<ProxyKind>? = nil
+        supportedKindsOverride: Set<ProxyKind>? = nil,
+        surgeDialect: SurgeDialect = .surge
     ) -> GeneratedConfiguration {
-        let request = configurationRequest(target: target, contentMode: contentMode, supportedKindsOverride: supportedKindsOverride)
+        let request = configurationRequest(target: target, contentMode: contentMode,
+                                           supportedKindsOverride: supportedKindsOverride,
+                                           surgeDialect: surgeDialect)
         if let cached = generationCache[request.key] { return cached.named(request.name) }
         configurationGenerationCount += 1
         let result = request.generate()
@@ -3396,12 +3438,14 @@ final class AppModel: ObservableObject {
     func configurationRequest(
         target: ClientTarget? = nil,
         contentMode: ExportContentMode? = nil,
-        supportedKindsOverride: Set<ProxyKind>? = nil
+        supportedKindsOverride: Set<ProxyKind>? = nil,
+        surgeDialect: SurgeDialect = .surge
     ) -> ConfigurationRequest {
         let inputs = RequestInputs(nodes: nodes, sources: subscriptions, excludedNodes: excludedNodeIDs,
             nameFilter: nodeExportNameFilter,
             countryCodes: nodeIPCountryCodes, schemes: importedSchemes, groups: selectedRuleGroups,
-            customizations: ruleSchemeCustomizations, emojis: ruleGroupEmojisEnabled, flows: customRuleFlows,
+            customizations: ruleSchemeCustomizations, emojis: ruleGroupEmojisEnabled,
+            emojiAutofill: ruleGroupEmojiAutofill, flows: customRuleFlows,
             tailnets: tailnets, tailnetKeyRevision: tailnetAuthKeyRevision,
             excludedKinds: excludedKinds, presetID: selectedPresetID, name: configurationName,
             appendName: appendSubscriptionNameToNodes, filterInfo: filterSubscriptionInfoNodes,
@@ -3411,11 +3455,13 @@ final class AppModel: ObservableObject {
             requestCache.removeAll(keepingCapacity: true)
         }
         let variant = RequestVariant(target: target ?? selectedTarget,
-            mode: contentMode ?? exportContentMode(for: target ?? selectedTarget), supportedKinds: supportedKindsOverride)
+            mode: contentMode ?? exportContentMode(for: target ?? selectedTarget), supportedKinds: supportedKindsOverride,
+            surgeDialect: surgeDialect)
         if let cached = requestCache[variant] { return cached }
         configurationRequestPreparationCount += 1
         let request = prepareConfigurationRequest(target: variant.target, contentMode: variant.mode,
-                                                   supportedKindsOverride: supportedKindsOverride)
+                                                   supportedKindsOverride: supportedKindsOverride,
+                                                   surgeDialect: surgeDialect)
         // Only the latest supported-kinds variant per client/mode is retained.
         requestCache = requestCache.filter { $0.key.target != variant.target || $0.key.mode != variant.mode }
         requestCache[variant] = request
@@ -3423,7 +3469,8 @@ final class AppModel: ObservableObject {
     }
 
     private func prepareConfigurationRequest(
-        target: ClientTarget, contentMode: ExportContentMode, supportedKindsOverride: Set<ProxyKind>?
+        target: ClientTarget, contentMode: ExportContentMode, supportedKindsOverride: Set<ProxyKind>?,
+        surgeDialect: SurgeDialect
     ) -> ConfigurationRequest {
         let ruleRepository = self.ruleRepository
         let schemeRepository = self.schemeRepository
@@ -3439,8 +3486,11 @@ final class AppModel: ObservableObject {
             .sorted()
             .joined(separator: "|")
             .hashValue ?? 0
+        // The Surfboard alias filters nodes the Surge export keeps, so the two
+        // must not share a cache entry.
         let excludedHash = excluded.map(\.rawValue).sorted().joined(separator: "|").hashValue
             ^ supportedKindsHash
+            ^ (surgeDialect == .surfboard ? "surfboard".hashValue : 0)
 
         // A node subscription is nodes only: no rules, no policy groups, so
         // none of the scheme materialization below applies to it. Producing the
@@ -3459,7 +3509,7 @@ final class AppModel: ObservableObject {
             return ConfigurationRequest(key: key, name: configurationName) {
                 ConfigurationGenerator(rules: ruleRepository).generateNodeSubscription(
                     nodes: currentNodes, target: resolvedTarget, excludedKinds: excluded,
-                    profileName: configurationName
+                    profileName: configurationName, supportedKindsOverride: supportedKindsOverride
                 )
             }
         }
@@ -3508,7 +3558,8 @@ final class AppModel: ObservableObject {
                     preferRuleSets: preferRuleSets,
                     remoteSubscriptions: remoteSubscriptions,
                     sourceURLHashes: sourceURLHashes,
-                    supportedKindsOverride: supportedKindsOverride
+                    supportedKindsOverride: supportedKindsOverride,
+                    surgeDialect: surgeDialect
                 )
             } else {
                 generated = generator.generate(
@@ -3518,7 +3569,8 @@ final class AppModel: ObservableObject {
                     countryCodes: currentCountryCodes,
                     excludedKinds: excluded,
                     remoteSubscriptions: remoteSubscriptions,
-                    supportedKindsOverride: supportedKindsOverride
+                    supportedKindsOverride: supportedKindsOverride,
+                    surgeDialect: surgeDialect
                 )
             }
             return TailnetConfigurationWriter().apply(tailnetExports, to: generated)
@@ -3571,8 +3623,9 @@ final class AppModel: ObservableObject {
             }
             return self.configuration(
                 target: format.generationTarget,
-                contentMode: .fullConfiguration,
-                supportedKindsOverride: format.supportedKindsOverride
+                contentMode: format.generationContentMode,
+                supportedKindsOverride: format.supportedKindsOverride,
+                surgeDialect: format.surgeDialect
             )
         }
         lanSubscriptionServer = server
@@ -3897,6 +3950,32 @@ final class AppModel: ObservableObject {
     /// Merge both devices against the last shared baseline, preserving conflicts.
     /// Launch and scene activation can arrive sequentially. Claim the foreground
     /// session before awaiting; reset only on background, not transient inactivity.
+    /// Reads `state.json`, at launch or once it becomes readable.
+    private func loadLaunchSnapshot() {
+        do {
+            if let snapshot = try persistence.load() { apply(snapshot) }
+            launchSnapshotUnread = false
+        } catch {
+            do {
+                // Readable but not decodable here: keep it before starting
+                // empty, and drop the iCloud baseline so the empty state
+                // merges like a new device's instead of deleting everything.
+                try persistence.preserveUnreadableSnapshot()
+                try? persistence.clearCloudBaseline()
+                launchSnapshotUnread = false
+            } catch {
+                launchSnapshotUnread = true
+            }
+        }
+    }
+
+    /// Retries a launch that could not read `state.json`; called on becoming
+    /// active, before any foreground sync.
+    func loadLaunchSnapshotIfUnread() {
+        guard launchSnapshotUnread, !isDemoMode else { return }
+        loadLaunchSnapshot()
+    }
+
     func performForegroundOpenWork() async {
         guard !performedForegroundOpenWork else { return }
         performedForegroundOpenWork = true
@@ -3925,7 +4004,7 @@ final class AppModel: ObservableObject {
     }
 
     func synchronizeWithCloud(showResult: Bool = false) async {
-        guard iCloudSyncEnabled, !isDemoMode, !isCloudSyncing else { return }
+        guard iCloudSyncEnabled, !isDemoMode, !isCloudSyncing, !launchSnapshotUnread else { return }
         let generation = cloudSyncGeneration
         var synchronizedEditAt = lastLocalEditAt
         var needsAnotherSync = false
@@ -4054,7 +4133,7 @@ final class AppModel: ObservableObject {
     /// Uploads after edits settle, so a burst of changes costs one write.
     private func scheduleCloudUpload(_ snapshot: AppSnapshot) {
         lastLocalEditAt = snapshot.updatedAt
-        guard iCloudSyncEnabled, !isCloudSyncing else { return }
+        guard iCloudSyncEnabled, !isCloudSyncing, !launchSnapshotUnread else { return }
         cloudUploadTask?.cancel()
         cloudUploadTask = Task { [weak self] in
             try? await Task.sleep(for: Self.cloudUploadDelay)
@@ -4193,7 +4272,8 @@ final class AppModel: ObservableObject {
             if Self.isCancellationMessage(source.lastError) { source.lastError = nil }
             return source
         }
-        nodes = snapshot.nodes
+        let parser = SubscriptionParser()
+        nodes = snapshot.nodes.map { parser.restoringSnellShadowTLS($0).withNormalizedSNI }
         importedSchemes = (snapshot.importedSchemes ?? []).map {
             RuleSchemeParser().restoringLegacySmartGroups(in: $0)
         }
@@ -4214,6 +4294,7 @@ final class AppModel: ObservableObject {
             )
         }
         ruleGroupEmojisEnabled = snapshot.ruleGroupEmojisEnabled ?? [:]
+        ruleGroupEmojiAutofill = snapshot.ruleGroupEmojiAutofill ?? [:]
         excludedNodeIDs = Set(snapshot.excludedNodeIDs ?? [])
         nodeExportNameFilter = snapshot.nodeExportNameFilter
         let catalogMigratedFlows = migrateLegacyCatalogRuleFlows(snapshot.customRuleFlows ?? [])
@@ -4285,7 +4366,11 @@ final class AppModel: ObservableObject {
             }
             // Upgrade the previous Mac default without overwriting a custom order.
             let previousFront: [ClientTarget] = [.shadowrocket, .surgeMac, .clashVerge, .clashMac, .flClash, .mihomoParty]
-            let previousDefault = previousFront + ClientTargetOrder.defaultOrder.filter { !previousFront.contains($0) }
+            // Targets added after that default (Pharos Pro) are appended by
+            // `normalized`, so they sit at the end of the order being compared.
+            let previousDefault = previousFront
+                + ClientTargetOrder.defaultOrder.filter { !previousFront.contains($0) && $0 != .pharos }
+                + [.pharos]
             if clientOrder == previousDefault {
                 clientOrder = ClientPlatform.mac.defaultOrder
             }
@@ -4424,6 +4509,9 @@ final class AppModel: ObservableObject {
             ruleGroupEmojisEnabled: ruleGroupEmojisEnabled.isEmpty
                 ? nil
                 : ruleGroupEmojisEnabled,
+            ruleGroupEmojiAutofill: ruleGroupEmojiAutofill.isEmpty
+                ? nil
+                : ruleGroupEmojiAutofill,
             excludedNodeIDs: excludedNodeIDs.isEmpty
                 ? nil
                 : excludedNodeIDs.sorted { $0.uuidString < $1.uuidString },
@@ -4548,6 +4636,7 @@ final class AppModel: ObservableObject {
     }
 
     private func write(_ snapshot: AppSnapshot) {
+        guard !launchSnapshotUnread else { return }
         do {
             try persistence.save(snapshot)
         } catch {
@@ -4611,7 +4700,7 @@ final class AppModel: ObservableObject {
     nonisolated private static func nodeRefreshIdentity(_ node: ProxyNode) -> String {
         [
             node.kind.rawValue,
-            node.server.lowercased(),
+            (node.hostsSourceServer ?? node.server).lowercased(),
             String(node.port),
             node.name,
             node.rawURI,
@@ -4627,7 +4716,7 @@ final class AppModel: ObservableObject {
     nonisolated static func nodeStableIdentity(_ node: ProxyNode) -> String {
         [
             node.kind.rawValue,
-            node.server.lowercased(),
+            (node.hostsSourceServer ?? node.server).lowercased(),
             String(node.port),
             node.password ?? "",
             node.uuid ?? "",

@@ -148,9 +148,10 @@ struct VLESSWebSocketHostTests {
             #expect(singBoxWebSocketHost(result.content) == "cdn.example.com", "Target: \(target.name)")
         }
 
+        // Surge iOS 6.0 / Mac 6.12 write VLESS, with the inferred Host.
         let surge = generator.generate(nodes: [node], preset: preset, target: .surge)
-        #expect(surge.supportedNodeCount == 0)
-        #expect(surge.skippedNodeCount == 1)
+        #expect(surge.supportedNodeCount == 1)
+        #expect(surge.content.contains("ws-headers=Host:cdn.example.com"))
     }
 
     @Test("Every affected nodes-only target receives the inferred Host")

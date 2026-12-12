@@ -138,16 +138,16 @@ final class RealityTests: XCTestCase {
         XCTAssertFalse(loon.contains("xtls="))
     }
 
-    /// Surge is the one client that genuinely cannot: its producer raises
-    /// "reality is unsupported", and it takes no VLESS at all.
-    func testSurgeIsTheOnlyTargetThatSkipsReality() throws {
+    /// Surge iOS 6.0 / Mac 6.12 carry REALITY on the `vless` policy, so no
+    /// full-configuration client skips a VLESS REALITY node any more.
+    func testNoTargetSkipsVLESSReality() throws {
         let node = try node()
         let skipping = ClientTarget.allCases.filter { target in
             guard target.supportsFullConfigurationExport else { return false }
             return generator.generate(nodes: [node], preset: preset, target: target).supportedNodeCount == 0
         }
 
-        XCTAssertEqual(skipping, [.surge, .surgeMac])
+        XCTAssertEqual(skipping, [])
     }
 
     func testNoTargetEverWritesARealityNodeWithoutItsPublicKey() throws {
@@ -180,5 +180,141 @@ extension RealityTests {
         ))
 
         XCTAssertEqual(node.name, "HK Premium 01")
+    }
+
+    // MARK: - X25519MLKEM768 (issue #57)
+
+    /// Xray 26 的 REALITY 服务端要求握手带 X25519MLKEM768，Mihomo 默认会剥掉，
+    /// 只有 `support-x25519mlkem768: true` 才保留。塔台以前导入时丢掉、导出时不写。
+    private var mlkemYAML: String { """
+    proxies:
+      - name: Inline
+        type: vless
+        server: a.example.com
+        port: 443
+        uuid: 11111111-1111-1111-1111-111111111111
+        tls: true
+        servername: cover.example.com
+        client-fingerprint: chrome
+        reality-opts: {public-key: TestPublicKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, short-id: 0123456789abcdef, support-x25519mlkem768: true}
+      - name: Block
+        type: vless
+        server: b.example.com
+        port: 443
+        uuid: 11111111-1111-1111-1111-111111111111
+        tls: true
+        servername: cover.example.com
+        reality-opts:
+          public-key: TestPublicKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          support-x25519mlkem768: true
+      - name: Off
+        type: vless
+        server: c.example.com
+        port: 443
+        uuid: 11111111-1111-1111-1111-111111111111
+        tls: true
+        servername: cover.example.com
+        reality-opts:
+          public-key: TestPublicKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          support-x25519mlkem768: false
+    """ }
+
+    func testClashImportKeepsX25519MLKEM768Support() {
+        let nodes = parser.parse(data: Data(mlkemYAML.utf8)).nodes
+        XCTAssertEqual(nodes.map(\.name), ["Inline", "Block", "Off"])
+        XCTAssertEqual(nodes.map(\.realitySupportsX25519MLKEM768), [true, true, nil])
+        XCTAssertTrue(nodes.allSatisfy(\.usesReality))
+    }
+
+    func testOnlyMihomoTargetsWriteX25519MLKEM768Support() throws {
+        let nodes = parser.parse(data: Data(mlkemYAML.utf8)).nodes
+        let flag = "      support-x25519mlkem768: true"
+
+        for target in RoutingRuleCapabilities.mihomoTargets where target != .karing {
+            let content = generator.generate(nodes: nodes, preset: preset, target: target).content
+            XCTAssertEqual(content.components(separatedBy: flag).count - 1, 2, "\(target.name) 应只给开启的两个节点写")
+            // 重新导入后仍保留，不会在二次转换时丢掉。
+            let reparsed = parser.parse(data: Data(content.utf8)).nodes
+            XCTAssertEqual(reparsed.filter { $0.realitySupportsX25519MLKEM768 == true }.count, 2, target.name)
+        }
+        for target in [ClientTarget.clash, .shadowrocket, .karing] {
+            let content = generator.generate(nodes: nodes, preset: preset, target: target).content
+            XCTAssertTrue(content.contains("reality-opts:"), target.name)
+            XCTAssertFalse(content.contains("support-x25519mlkem768"), "\(target.name) 没有这个字段的文档")
+        }
+        // 默认节点不写，避免旧服务端回归。
+        let plain = generator.generate(nodes: [try node()], preset: preset, target: .clashVerge).content
+        XCTAssertFalse(plain.contains("support-x25519mlkem768"))
+    }
+
+    func testManualDraftCarriesX25519MLKEM768Support() throws {
+        var draft = ManualNodeDraft(
+            kind: .vless, name: "Manual", server: "edge.example.com", port: "443",
+            secret: "de305d54-75b4-431b-adb2-eb6b9e546014", tls: true, sni: "cover.example.com",
+            realityPublicKey: "server-public-key", fingerprint: "chrome", security: "reality"
+        )
+        XCTAssertNil(try draft.makeNode().realitySupportsX25519MLKEM768)
+
+        draft.realitySupportsX25519MLKEM768 = true
+        let node = try draft.makeNode()
+        XCTAssertEqual(node.realitySupportsX25519MLKEM768, true)
+        XCTAssertTrue(ManualNodeDraft(node: node).realitySupportsX25519MLKEM768)
+
+        draft.security = "tls"
+        XCTAssertNil(try draft.makeNode().realitySupportsX25519MLKEM768, "非 REALITY 节点不保留")
+    }
+}
+
+/// ArgoSBX 链接（issue #59）。
+final class ArgoSBXRealityTests: XCTestCase {
+    private let generator = ConfigurationGenerator()
+    private let preset = RulePreset.builtIns[0]
+    private let parser = SubscriptionParser()
+
+    // MARK: - ArgoSBX 链接（issue #59）
+
+    /// ArgoSBX 生成的 XHTTP + REALITY + VLESS encryption 链接：SNI 带 `http://`，
+    /// 没有 X25519MLKEM768 参数。Mihomo 拿到带协议头的 servername 会拼出
+    /// `https://http:%2F%2F…` 直接报错，去掉后又因缺 key share 报 REALITY 认证失败。
+    private let argoLink = """
+    vless://210d87c9-0000-4000-8000-000000000000@203.0.113.7:55378?type=xhttp\
+    &encryption=mlkem768x25519plus.native.0rtt.TestClientKey&mode=auto&security=reality\
+    &pbk=TestPublicKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=2b82f5c8&fp=chrome\
+    &flow=xtls-rprx-vision&sni=http://cover.example.com&path=uuid-xh#Argo XHTTP
+    """
+
+    func testSchemePrefixedSNIIsReducedToHost() throws {
+        let node = try XCTUnwrap(parser.parseURI(argoLink))
+        XCTAssertEqual(node.sni, "cover.example.com")
+        XCTAssertEqual(ProxyNode.normalizedSNI("HTTPS://cover.example.com/"), "cover.example.com")
+        XCTAssertEqual(ProxyNode.normalizedSNI("cover.example.com"), "cover.example.com")
+        XCTAssertEqual(ProxyNode.normalizedSNI("off"), "off")
+        XCTAssertNil(ProxyNode.normalizedSNI(nil))
+
+        var saved = node
+        saved.sni = "http://cover.example.com"
+        XCTAssertEqual(saved.withNormalizedSNI.sni, "cover.example.com")
+
+        for target in RoutingRuleCapabilities.mihomoTargets {
+            let content = generator.generate(nodes: [node], preset: preset, target: target).content
+            XCTAssertFalse(content.contains("http://cover.example.com"), target.name)
+        }
+        let surge = generator.generate(nodes: [node], preset: preset, target: .surge).content
+        XCTAssertFalse(surge.contains("http://cover.example.com"))
+    }
+
+    func testVLESSMLKEMEncryptionTurnsOnX25519MLKEM768ForMihomo() throws {
+        let node = try XCTUnwrap(parser.parseURI(argoLink))
+        XCTAssertNil(node.realitySupportsX25519MLKEM768)
+        XCTAssertTrue(node.usesVLESSMLKEMEncryption)
+        // Pharos Pro skips VLESS Encryption nodes altogether (PharosTests).
+        for target in RoutingRuleCapabilities.mihomoTargets where ![.karing, .pharos].contains(target) {
+            let content = generator.generate(nodes: [node], preset: preset, target: target).content
+            XCTAssertTrue(content.contains("      support-x25519mlkem768: true"), target.name)
+            XCTAssertTrue(content.contains("    servername: cover.example.com") || content.contains("    servername: \"cover.example.com\""), target.name)
+        }
+        // 没有 VLESS encryption 的普通 REALITY 节点仍不写。
+        let plain = generator.generate(nodes: [try XCTUnwrap(parser.parseURI("vless://b831381d-6324-4d53-ad4f-8cda48b30811@edge.example.com:11001?security=reality&encryption=none&type=tcp&flow=xtls-rprx-vision&pbk=TestPublicKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=0123456789abcdef&sni=k0g1h.example.com&fp=chrome#HK"))], preset: preset, target: .clashVerge).content
+        XCTAssertFalse(plain.contains("support-x25519mlkem768"))
     }
 }

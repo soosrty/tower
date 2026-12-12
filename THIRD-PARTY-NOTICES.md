@@ -20,7 +20,9 @@
 
 为避免将 classical 规则行误当成 domain MRS 的字面域名，托管的 MRS 不直接复用上游 `Clash/mrs`。更新脚本从上述固定 `.list` 快照中只提取可无损表达的 `DOMAIN` / `DOMAIN-SUFFIX`；IP CIDR 还要求每行恰好只带一个 `no-resolve` 修饰符。脚本用固定版本 Mihomo 生成 MRS，并回读校验条数和内容，其他类型仍由塔台内联输出。ipcidr 清单项会明确记录 `noResolve: true`，供客户端生成器在使用前再次校验。这些二进制是 ACL4SSR 规则的派生作品，同样以 CC BY-SA 4.0 分发；它们仅供用户主动开启远程规则集时由兼容客户端下载，不随 App 打包。
 
-同一脚本还用固定版本 sing-box 把可无损表达的 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD`、`IP-CIDR`、`IP-CIDR6` 和 `IP6-CIDR` 编译为 source-format v2 SRS。每个原始列表对应一个组合 SRS；CIDR 只接受无附加参数或唯一的 `no-resolve`，其他参数会按类型族关闭转换并保留内联。脚本编译后立即反编译并验证语义，临时 source JSON 与反编译结果不发布。清单记录源/产物 SHA-256、转换与残余条数、覆盖的原始规则类型、source format 版本和编译器版本。SRS 与 MRS 一样是 ACL4SSR 的 CC BY-SA 4.0 派生作品，仅供兼容客户端按需下载，不随 App 打包。
+同一脚本还用固定版本 sing-box 把可无损表达的 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD`、`IP-CIDR`、`IP-CIDR6` 和 `IP6-CIDR` 编译为 source-format v2 SRS。每个原始列表对应一个组合 SRS；CIDR 只接受无附加参数或唯一的 `no-resolve`，其他参数会按类型族关闭转换并保留内联。脚本编译后立即反编译并验证语义，临时 source JSON 与反编译结果不发布。清单记录源/产物 SHA-256、转换与残余条数、覆盖的原始规则类型、source format 版本和编译器版本。SRS 与 MRS 一样是 ACL4SSR 的 CC BY-SA 4.0 派生作品，仅供兼容客户端按需下载，不随 App 打包。每个列表另有一份只含 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD` 的 `_singbox_domain.srs`，供 sing-box DNS 规则引用。
+
+同一脚本还把可无损表达的规则改写成 Loon（`_loon.list`）、Quantumult X（`_quanx.list`）和 Egern（`_egern.yaml`）的远程列表格式，写法与塔台逐条写进这些配置时一致；某一类型只要有一行不能无损转换，整类保留内联。`Tower_GEOIP_CN_*.list` 保存 ACL4SSR 配置自带的最后一条 `GEOIP,CN`，`Tower_catch_all_quanx.list` 是塔台自己的 Quantumult X DNS 保护规则。这些文件同样以 CC BY-SA 4.0 分发，不随 App 打包。
 
 ## Self-Configuration（用户手动下载）
 
@@ -55,6 +57,15 @@ App 和本仓库不再包含 Self-Configuration 的配置、规则列表或图�
 
 节点地区识别用的中英文国名、别名和标注坐标由该数据集生成。生成的是源码而不是资源文件，因为它只有几百行常量、需要在代码评审里看见 diff，也省掉一次启动时的文件读取。Natural Earth 的 110m 精度会略掉香港、新加坡、澳门这类小面积地区，脚本里按名单单独补齐。
 
+## 策略组图标
+
+- **Emoji 图片**：Microsoft Fluent Emoji 3D，https://github.com/microsoft/fluentui-emoji ，固定版本 `1ffb34c752ecf5d402f04cfb4b392c77f57c54bc`，MIT 许可。
+- **国旗**：flag-icons（1x1 方形版），https://github.com/lipis/flag-icons ，固定版本 `ac7e0eb3259eb62aa6100c435607e2fe03896a97`，MIT 许可。
+- **本地路径**：`Tower/Resources/PolicyGroupIcons/`（只有 Emoji → 图片路径的索引与 NOTICE，不含任何图片）
+- **托管派生资源**：`Rulesets/PolicyGroupIcons/<flag-icons 版本>/`（187 张圆形国旗 PNG）和 `Rulesets/PolicyGroupIcons/FluentCircle/`（给 Quantumult X 的全部 Fluent 3D 圆底 PNG 和 187 张 144×144 圆形国旗），都不随 App 打包
+
+导出配置时，塔台把策略组 Emoji 对应的 Fluent 3D 图片地址（jsDelivr 上的固定版本）写进支持图标的客户端，不打包、不转存这些图片。国旗由 flag-icons 的 SVG 裁成圆形、加一圈极淡的描边后渲染为 256×256 PNG，图形本身未修改。Quantumult X 的圆底图标是 Fluent 3D 原图缩放后放在浅色圆形底上、渲染为 144×144 PNG，Emoji 图形本身未修改。三者都不适用塔台源码的 MIT 许可声明之外的条款，仍按各自 MIT 许可分发。生成脚本：`Scripts/update_policy_group_icons.py`。
+
 ## 客户端 App 图标
 
 导出页用各客户端的 App Store 图标标识目标，随 App 打包在 `Tower/Assets.xcassets/Client*.imageset/`：
@@ -72,6 +83,7 @@ App 和本仓库不再包含 Self-Configuration 的配置、规则列表或图�
 | `ClientEgern` | Egern | BYTE CROSSING LTD |
 | `ClientClashMi` | Clash Mi | Supernova Nebula LLC |
 | `ClientKaring` | Karing | Supernova Nebula LLC |
+| `ClientPharos` | Pharos Pro | Kuaizhu Technology Limited Co., Ltd |
 | `ClientClashVerge` | Clash Verge Rev | Clash Verge Rev contributors |
 | `ClientClashMac` | ClashMac | ClashMac developers |
 | `ClientFlClash` | FlClash | FlClash contributors |
@@ -85,7 +97,7 @@ README 使用的 `docs/images/clients/*.png` 是上述图标的展示副本（�
 
 ## 客户端配置格式
 
-塔台生成 Surge、Clash/Stash/Clash Mi/Karing、Shadowrocket、Loon、Quantumult X、Hiddify/sing-box MT 和 Egern 七类配置。这些格式的规范归各自客户端的开发者所有，本项目仅按其公开文档生成配置文件，不包含、不修改、不分发任何客户端软件。
+塔台生成 Surge、Clash/Stash/Clash Mi/Karing/Pharos Pro、Shadowrocket、Loon、Quantumult X、Hiddify/sing-box MT 和 Egern 七类配置。这些格式的规范归各自客户端的开发者所有，本项目仅按其公开文档生成配置文件，不包含、不修改、不分发任何客户端软件。
 
 FlClash 图标取自 [官方项目 assets/images/icon.png](https://github.com/chen08209/FlClash/blob/main/assets/images/icon.png)，仅用于标识对应客户端。
 

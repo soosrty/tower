@@ -4,13 +4,13 @@
 
 | 配置类型 | 客户端 |
 | --- | --- |
-| 完整配置 | Shadowrocket、Stash、Surge、Loon、QuanX、Clash、sing-box MT、Hiddify、Egern、Clash Mi、Karing |
+| 完整配置 | Shadowrocket、Stash、Surge、Loon、QuanX、Clash、sing-box MT、Hiddify、Egern、Clash Mi、Karing、Pharos Pro |
 | 仅节点订阅 | V2Box |
 | 前台局域网共享 | 按客户端 User-Agent 自动识别，或手动指定支持格式 |
 
-QuanX 使用系统文件分享；其他目标通过客户端 URL Scheme 导入，无法打开时回退分享。Hiddify 和 sing-box MT 虽然同为 sing-box JSON，身份与协议能力分别处理。无法无损表达的节点会跳过并计数，不会伪装成另一种协议。
+QuanX 使用系统文件分享；Pharos Pro 1.8.8 起用 `pharos://install-config?url=`（TF 说明只给了路由名，参数按 Clash 系惯例，2026-12-04 真机导入成功）；其他目标通过客户端 URL Scheme 导入，无法打开时回退分享。Hiddify 和 sing-box MT 虽然同为 sing-box JSON，身份与协议能力分别处理。无法无损表达的节点会跳过并计数，不会伪装成另一种协议。
 
-**代理集合**默认关闭。开启后，Stash、Clash、Clash Mi、Karing、Surge、Loon、QuanX、Egern 的完整配置可包含原始订阅 URL，由客户端自行更新远端节点。Shadowrocket、Hiddify、V2Box、sing-box MT 保持本地展开。
+**代理集合**默认关闭。开启后，Stash、Clash、Clash Mi、Karing、Pharos Pro、Surge、Loon、QuanX、Egern 的完整配置可包含原始订阅 URL，由客户端自行更新远端节点。Shadowrocket、Hiddify、V2Box、sing-box MT 保持本地展开。
 
 远端来源必须返回目标兼容的格式；远端节点不受塔台的逐节点勾选、协议筛选、名称追加和自定义 DoH 控制。协议筛选与节点计数只作用于本地输出；摘要另外列出远端来源数。塔台规则或自有节点变化后仍需重新导出。
 
@@ -18,11 +18,11 @@ QuanX 使用系统文件分享；其他目标通过客户端 URL Scheme 导入�
 
 **[免费下载 Mac 版](https://github.com/pengchujin/tower/releases/latest)**：打开 DMG，将 Tower 拖入 Applications（应用程序）。支持 macOS 14 及以上，兼容 Apple 芯片与 Intel Mac；应用使用 Developer ID 签名并通过 Apple 公证，无需 TestFlight。暂不提供应用内自动更新，下载新版覆盖安装即可。
 
-工程支持 Mac Catalyst，沿用原来的图标卡片、横向滚动、筛选和排序。`Surge` 保留手机版身份，`Surge Mac` 使用桌面版专用导入入口；新增 `Clash Verge`、`ClashMac`、`FlClash` 和 `Mihomo Party`，生成完整 Clash / Mihomo YAML。
+工程支持 Mac Catalyst，沿用原来的图标卡片、横向滚动、筛选和排序。`Surge` 保留手机版身份，`Surge Mac` 使用桌面版专用导入入口；新增 `Clash Verge`、`ClashMac`、`FlClash` 和 `Clash Party`（原 Mihomo Party），生成完整 Clash / Mihomo YAML。
 
-Mac 默认顺序为 Shadowrocket、局域网共享、Surge Mac、Clash Verge、ClashMac、FlClash、Mihomo Party、sing-box MT、Clash，再接其余客户端。手机默认隐藏五个 Mac 专用客户端，可从筛选中手动添加；两端的排序、显示范围和当前客户端分别保存。
+Mac 默认顺序为 Shadowrocket、局域网共享、Surge Mac、Clash Verge、ClashMac、FlClash、Clash Party、sing-box MT、Clash，再接其余客户端。手机默认隐藏五个 Mac 专用客户端，可从筛选中手动添加；两端的排序、显示范围和当前客户端分别保存。
 
-Surge Mac 6.7+ 和 Clash Verge 支持一键导入；旧版 Surge Mac 找不到导入入口时复制订阅，ClashMac 同样复制订阅并显示具体导入步骤。FlClash、Mihomo Party 使用各自的专用导入入口。Mac 局域网共享支持 Wi-Fi 与有线网络，切到其他 App 后继续提供服务，退出塔台或停止共享后失效。本机一键导入仍为 3 分钟的独立临时服务。
+Surge Mac 6.7+ 和 Clash Verge 支持一键导入；旧版 Surge Mac 找不到导入入口时复制订阅，ClashMac 同样复制订阅并显示具体导入步骤。FlClash、Clash Party 使用各自的专用导入入口。Mac 局域网共享支持 Wi-Fi 与有线网络，切到其他 App 后继续提供服务，退出塔台或停止共享后失效。本机一键导入仍为 3 分钟的独立临时服务。
 
 构建与验证见 [开发文档](DEVELOPMENT.md)。1.0.9（47）已通过直接分发签名、公证、Gatekeeper 和启动检查；iCloud 签名授权已核对，跨设备同步尚未进行直接分发包专项实测。Mac App Store 尚未正式发布。
 
@@ -44,12 +44,16 @@ Surge Mac 6.7+ 和 Clash Verge 支持一键导入；旧版 Surge Mac 找不到�
 
 QuanX 的 `static` 策略组按名字记住用户上次选中的项，重新导入配置不会回到第一项。用户反馈「🚀 节点选择」默认是 DIRECT 时，先核对导出文件：塔台写的第一项是「♻️ 自动选择」。确认无误后，让用户在 QuanX 里手动选一次，之后重新导入会保持住（2026-09-29 真机确认）。
 
+### QuanX 的 Hysteria 2（未发布）
+
+需要 Quantumult X 1.9.0 或更新版本；旧版遇到 `hysteria2=` 行会整份配置报语法错误。官方 sample.conf 还没写 Hysteria，写法来自 TestFlight 说明（[@QuanXNews/447](https://t.me/QuanXNews/447)、[/452](https://t.me/QuanXNews/452)，频道未经官网链接）和 Sub-Store 的第三方实现；2026-12-04 真机确认普通、Salamander、Gecko、端口跳跃节点可连（UDP 未验）。混淆只支持 Salamander、Gecko（`salamander-password` / `gecko-password`），其他混淆或不足 4 字节的混淆密码跳过并计数；端口跳跃只写单个区间，多段列表只连主端口。
+
 ### mihomo 系的 DNS
 
 - 标准保护：fake-ip；`proxy-server-nameserver` 用国内 DoH，不写 `fallback` / `fallback-filter`。走代理的域名不在本机解析。
   - 支持 `#代理组` 的 mihomo 客户端：`nameserver` 经纯节点组、带中国子网查询远程 DNS，`direct-nameserver` 用国内 DoH。MATCH 前最后一条 `GEOIP` 不带 `no-resolve`，列表外的国内网站因此能直连。
   - 其他 Clash 格式客户端：`nameserver` 用国内 DoH，GEOIP 保留 `no-resolve`。
-- 严格保护（Clash Mi / Verge / Mac / FlClash / Mihomo Party）：`nameserver` 改为远程列表中支持 ECS 的服务器，写成 `…#<纯节点组>&ecs=114.114.114.0/24&ecs-override=true`。`proxy-server-nameserver` 仍用国内 DoH，另加 TUN、`dns-hijack` 和 `strict-route`。Karing、Stash 和 Shadowrocket 的 Clash 格式没有文档说明支持该后缀，所以按标准保护写。「Clash」App 与 Stash 共用同一份文档，只加 TUN。
+- 严格保护（Clash / Clash Mi / Verge / Mac / FlClash / Clash Party）：`nameserver` 改为远程列表中支持 ECS 的服务器，写成 `…#<纯节点组>&ecs=114.114.114.0/24&ecs-override=true`。`proxy-server-nameserver` 仍用国内 DoH，另加 TUN、`dns-hijack` 和 `strict-route`。Karing、Pharos Pro、Stash 和 Shadowrocket 的 Clash 格式没有文档说明支持该后缀，所以按标准保护写。「Clash」App 有自己的文档 [clash.md](https://clash.md/guide/config/dns)，内核是 mihomo 1.19.33 衍生版，配置按原样运行（只替换 system/dhcp 来源），2026-11-09 起与其他 mihomo 客户端相同；它的 `tun.stack` 从 iOS 1.0.14 起不生效。
 - 跟随方案：不开 fake-ip，客户端会先在本机解析每个域名。
 - 依据：[mihomo DNS](https://wiki.metacubex.one/config/dns/)（`#代理组`、`&ecs=`、`ecs-override`、`proxy-server-nameserver`）。
 
@@ -77,7 +81,7 @@ SS 插件支持 simple-obfs、WebSocket 模式 v2ray-plugin，以及下述 Shado
 | 导出目标 | 当前实现 |
 | --- | --- |
 | Stash | ShadowTLS v2/v3，保留 `plugin: shadow-tls` 与独立参数 |
-| Clash、Clash Verge、ClashMac、FlClash、Mihomo Party、Clash Mi | Mihomo 格式，ShadowTLS v1/v2/v3 |
+| Clash、Clash Verge、ClashMac、FlClash、Clash Party、Clash Mi | Mihomo 格式，ShadowTLS v1/v2/v3 |
 | Karing | 暂不支持：用户真机反馈无法连接，已撤回实验性导出；完整配置及仅节点均跳过 ShadowTLS |
 | Surge / Surge Mac | ShadowTLS v2/v3；SS2022 限 AES-128/256，独立 `shadow-tls-*` 参数 |
 | sing-box MT / Hiddify 完整配置 | SS outbound 经内部 ShadowTLS outbound 的 detour；辅助通道不进入策略组 |
@@ -86,6 +90,10 @@ SS 插件支持 simple-obfs、WebSocket 模式 v2ray-plugin，以及下述 Shado
 | Egern | ShadowTLS v3，完整配置使用独立 shadow_tls 对象；不将 v1/v2 冒充 v3 |
 | Hiddify 仅节点 | 包含 ShadowTLS 时使用仅含 outbounds 的 JSON，以 §hide§ 隐藏辅助通道；普通列表沿用 URI |
 | 其他目标 | 未验证表达方式，明确跳过，不降级为普通 SS |
+
+### Snell + ShadowTLS
+
+Surge 的 Snell 行可带同一组 `shadow-tls-password` / `shadow-tls-sni` / `shadow-tls-version`（[Surge 手册](https://manual.nssurge.com/policies/tls.html) 的示例即为 Snell）。导入时与 SS 行同样校验：未知 `shadow-tls-*` 键、缺 SNI 或密码的行拒绝并计入跳过；密码按 Surge 百分号解码。只有 Surge / Surge Mac 写出这三项，`udp-relay` 只在来源显式开启时保留；其他客户端（含 Surfboard）都没有文档化的 Snell + ShadowTLS 写法，一律跳过，不导出成连不上的普通 Snell。2026-11-22 起，依据 TestFlight 反馈（1.0.33 (80) 转 Surge 丢失 ShadowTLS 密码与版本）。Snell 行上的 `reuse`、`tfo` 等其他选项仍未保留。
 
 ShadowTLS 包装 TCP，不意味着支持 UDP。Mihomo、Stash、Surge 保留来源声明的普通 SS UDP 参数；sing-box detour 当前仅输出 TCP，源明确要求 UDP 的此类节点跳过。本轮不新增 UDP-over-TCP，来源显式启用该模式时拒绝导入。自定义 TLS 指纹与跳过证书校验仅在对应导出能保真时保留，否则跳过。已有证书 pin、复合传输等无法完整表达的组合仍跳过。
 
@@ -103,6 +111,22 @@ ShadowTLS 仅节点补充（2026-09-18）：不直接开放未经证实的 SIP00
 
 Karing 验收结论（2026-09-18）：官方示例虽有 ShadowTLS 字段，但用户真机测试无法连接，因此撤回实验性导出。文档示例及生成测试不等于客户端连通验证。根因未定位，暂不重新开放；其他客户端能力不受影响。
 
+### 上游更新对照修正（2026-11-09，未发布）
+
+依据 `Scripts/check_upstream_updates.py` 抓到的各客户端 2026-09 以来的更新说明，逐条对照代码：
+
+- 「Clash」App 严格 / 标准保护、Egern SSR、Loon 通配与 `tls-profile` 已于 2026-11-09 真机验收通过。
+- **sing-box MT 暂停 MASQUE**：`masque-client` endpoint 要 sing-box 1.15，App Store 的 sing-box MT 仍是 1.14，遇到未知 endpoint 会整份配置加载失败。现在跳过并计数，等 MT 用上 1.15 稳定版再打开（`ClientTarget.singBoxSupportsMASQUE`）。
+- **Loon `tls-profile`**：只写官方列出的值，`chrome` 原样，`safari` / `ios` 写成 `safari-ios18`，Firefox、Edge 等不写（用 Loon 默认）。
+- **Loon `DOMAIN-WILDCARD`**（3.5.3，build 1008+）：`*.x` 仍改写成「后缀 x 且不是 x」的逻辑规则，旧版 Loon 也能读；其他 `*` / `?` 通配原样写 `DOMAIN-WILDCARD`，不再丢弃。
+- **Snell v6 `mode`**：Surge 手册要求和服务端一致。塔台不保存 mode，`default`（或不写）照常导入；`unshaped`、`unsafe-raw` 拒绝导入并计入跳过数。
+- **mihomo 系 Snell v6**：只给内核已是 mihomo 1.19.34 的客户端写 `version: 6`：「Clash」App 1.0.18 起（[clash.md Snell](https://clash.md/zh/guide/config/outbound/snell)）、FlClash 0.9.4 起（发布说明）、Clash Party 2.0.5 起（发布说明没写内核版本，按其打包脚本拉取 mihomo 最新正式版推断，待真机确认）。v6 节点带 HTTP/TLS obfs，或 PSK 不在 12–255 字节内，跳过并计数（mihomo 1.19.34 `-t` 对这两种都报错）。Verge、ClashMac、Clash Mi 的内核仍早于 1.19.34，遇到 `version: 6` 整份配置都加载不了，继续跳过 v6；FlClash / Clash Party 更早的版本同样加载不了，需要升级。
+- **Surge VLESS**（iOS 6.0.0+ / Mac 6.12.0+，[手册](https://manual.nssurge.com/policies/vless.html)、[发布说明](https://nssurge.com/surge-ios-6/release-notes)）：RAW（无 / TLS / REALITY）、WebSocket 与 HTTPUpgrade（无 / TLS）、gRPC（TLS / REALITY）、XHTTP（无 / TLS / REALITY）、VLESS Encryption（`mlkem768x25519plus`）、Vision；mKCP、其他组合跳过计数。VMess / Trojan 的 HTTPUpgrade 写 `ws=true, ws-http-upgrade=true`，TrustTunnel 的 `client-random-auth-key` 也照写。导出文件、一键导入和订阅给出同一份配置，Surge iOS 5.x / Mac 6.11 及更早遇到这些节点会整份配置解析失败，需升级。
+- **Mihomo REALITY 的 `support-x25519mlkem768`**（[issue #57](https://github.com/pengchujin/tower/issues/57)，mihomo v1.19.9 起，`component/tls/reality.go`）：Mihomo 默认剥掉 X25519MLKEM768 以兼容旧服务端，要求它的新版 Xray 服务端会报 `REALITY authentication failed`。塔台从 Clash YAML 的 `reality-opts`（行内和缩进写法）保留 `true`，手动添加的 REALITY 节点可开关；只给 mihomo 系目标（不含 Karing）写出，Stash、Shadowrocket 等没有该字段文档，不写。分享链接没有对应参数，不推断、不默认开启。
+- **INI 系节点名里的 `//`**：Surge 把行首的 `//` 和前面带空格的 ` //` 当作注释（[profile/format](https://manual.nssurge.com/profile/format.md)），`confName` 把 `//` 换成全角 `／／`，和 `#`、`;` 的处理一致。
+- **VLESS XHTTP 的额外设置**：分享链接里非空的 `extra`、Clash YAML `xhttp-opts` 里 path / host / mode / Host 头以外的字段（`download-settings`、`xmux`、填充等）表达不了，拒绝导入并计数。
+- **Egern SSR**（2.21.0）：按 Sub-Store Egern producer 写 `type: shadowsocksr`、`method` / `protocol` / `protocol_param` / `obfs` / `obfs_param`。只放行流加密和它列出的协议 / 混淆插件，其余跳过。Egern 官方文档还没写 SSR。
+
 ### SSH 与 TrustTunnel（未发布）
 
 这两种协议没有分享链接格式，只能从 Clash YAML 导入（`type: ssh` / `trusttunnel`），或者手动添加。无法表达的组合会跳过并计数。详见 [HANDOFF](HANDOFF.md#未发布新增-ssh-与-trusttunnel2026-09-28)。
@@ -119,4 +143,4 @@ Karing 验收结论（2026-09-18）：官方示例虽有 ShadowTLS 字段，但�
 
 ### Tailscale 内网（未发布）
 
-只写进完整配置，不是节点，不进任何策略组。支持 Surge、Stash、Clash 系（mihomo）和 sing-box MT；Shadowrocket、Loon、QuanX、Egern、Hiddify、Karing 跳过并提示。Auth Key 只存本机钥匙串，会写给 Stash、mihomo 和 sing-box，永远不写给 Surge（Surge 在自己的策略编辑页里登录）。各客户端写法见 [TAILSCALE](TAILSCALE.md)。
+只写进完整配置，不是节点，不进任何策略组。支持 Surge、Stash、Clash 系（mihomo）和 sing-box MT；Shadowrocket、Loon、QuanX、Egern、Hiddify、Karing、Pharos Pro 跳过并提示（Pharos Pro 在自己的首页登录 Tailscale）。Auth Key 只存本机钥匙串，会写给 Stash、mihomo 和 sing-box，永远不写给 Surge（Surge 在自己的策略编辑页里登录）。各客户端写法见 [TAILSCALE](TAILSCALE.md)。

@@ -36,6 +36,46 @@ final class RuleImportFidelityTests: XCTestCase {
         XCTAssertEqual(scheme.rulesets.prefix(6).map { $0.provider?.behavior }, ["classical", "domain", "ipcidr", nil, nil, nil])
     }
 
+    /// Issue #50: DustinWin's INI declares `clash-domain:` / `clash-ipcidr:`
+    /// for lists of typed rules. Referenced as `behavior: domain`, mihomo
+    /// matched none of them and ChatGPT fell through to MATCH.
+    func testDeclaredDomainProviderOverTypedRulesIsReferencedAsClassical() throws {
+        let ai = URL(string: "https://rules.example.com/ai.list")!
+        let cnip = URL(string: "https://rules.example.com/cnip.list")!
+        let bare = URL(string: "https://rules.example.com/bare.list")!
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = RuleDownloadStore(folderURL: folder)
+        try store.store("DOMAIN,ai.google.dev\nDOMAIN-SUFFIX,chatgpt.com\n", for: ai)
+        try store.store("IP-CIDR,1.0.1.0/24\nIP-CIDR6,2400:da00::/32\n", for: cnip)
+        try store.store("+.example.org\nexample.net\n", for: bare)
+        let repository = RuleSchemeRepository(downloadStore: store)
+        let scheme = try parse("""
+        [custom]
+        ruleset=AI,clash-domain:\(ai.absoluteString),86400
+        ruleset=DIRECT,clash-ipcidr:\(cnip.absoluteString),86400
+        ruleset=Proxy,clash-domain:\(bare.absoluteString),86400
+        ruleset=Proxy,[]FINAL
+        custom_proxy_group=AI`select`[]Proxy
+        custom_proxy_group=Proxy`select`.*
+        """)
+        func block(_ content: String, _ host: String) -> String {
+            let blocks = content.components(separatedBy: "\n  tower-")
+            return blocks.first { $0.contains("rules.example.com/\(host)") } ?? ""
+        }
+        for target in [ClientTarget.clashVerge, .clashMi, .clash] {
+            let content = ConfigurationGenerator().generate(nodes: [node], scheme: scheme, target: target,
+                                                            schemes: repository, preferRuleSets: true).content
+            XCTAssertTrue(block(content, "ai.list").contains("behavior: classical"), "\(target)\n\(content)")
+            XCTAssertTrue(block(content, "cnip.list").contains("behavior: classical"), "\(target)\n\(content)")
+            // A list that really is bare keeps its declared behavior.
+            XCTAssertTrue(block(content, "bare.list").contains("behavior: domain"), "\(target)\n\(content)")
+            let inline = ConfigurationGenerator().generate(nodes: [node], scheme: scheme, target: target,
+                                                           schemes: repository, preferRuleSets: false).content
+            XCTAssertTrue(inline.contains("DOMAIN-SUFFIX,chatgpt.com,"), "\(target)\n\(inline)")
+        }
+    }
+
     // MARK: - mihomo
 
     func testMihomoDirectOutboundBecomesTheBuiltInPolicy() throws {
@@ -79,7 +119,12 @@ final class RuleImportFidelityTests: XCTestCase {
         XCTAssertTrue(mihomo.content.contains("RULE-SET,tower-ads-domain-1,REJECT\n"), mihomo.content)
         XCTAssertTrue(mihomo.content.contains("RULE-SET,tower-cn-ip-2,DIRECT,no-resolve\n"), mihomo.content)
 
-        for target in [ClientTarget.surge, .clash, .loon, .singBox, .karing] {
+        // Stash reads domain and ipcidr MRS since 3.1.0.
+        let stash = output(scheme, .clash)
+        XCTAssertTrue(stash.content.contains("RULE-SET,tower-ads-domain-1,REJECT\n"), stash.content)
+        XCTAssertTrue(stash.diagnostics.filter { $0.contains("MRS") }.isEmpty, "\(stash.diagnostics)")
+
+        for target in [ClientTarget.surge, .loon, .singBox, .karing] {
             let result = output(scheme, target)
             XCTAssertFalse(result.hasInvalidPolicyReferences, "\(target): \(result.diagnostics)")
             XCTAssertFalse(result.content.contains(".mrs"), "\(target)")
@@ -121,7 +166,7 @@ final class RuleImportFidelityTests: XCTestCase {
         for target in [ClientTarget.clashMi, .surge, .loon, .singBox] {
             let result = output(scheme, target)
             XCTAssertFalse(result.hasInvalidPolicyReferences, "\(target): \(result.diagnostics)")
-            XCTAssertTrue(result.diagnostics.contains { $0.contains("🎥 奈飞节点") && $0.contains("不再引用") }, "\(target)")
+            XCTAssertTrue(result.diagnostics.contains { $0.contains(exportedGroupName("🎥 奈飞节点", for: target)) && $0.contains("不再引用") }, "\(target)")
         }
         let mihomo = output(scheme, .clashMi).content
         XCTAssertTrue(mihomo.contains("name: \"🎥 奈飞视频\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"DIRECT\""), mihomo)
@@ -130,7 +175,8 @@ final class RuleImportFidelityTests: XCTestCase {
         // A parent left with nothing falls back the same way.
         XCTAssertTrue(mihomo.contains("name: \"📦 仅奈飞\"\n    type: select\n    proxies:\n      - \"DIRECT\""), mihomo)
         let surge = output(scheme, .surge).content
-        XCTAssertTrue(surge.contains("🎥 奈飞视频 = select, 🚀 节点选择, DIRECT") || surge.contains("🎥 奈飞视频 = select,🚀 节点选择,DIRECT"), surge)
+        // Surge draws group icons, so the names carry no emoji there.
+        XCTAssertTrue(surge.contains("\n奈飞视频 = select, 节点选择, DIRECT"), surge)
     }
 
     // MARK: - DNS
@@ -175,8 +221,9 @@ final class RuleImportFidelityTests: XCTestCase {
         // Every subdomain but not the apex, as the wildcard meant.
         XCTAssertTrue(loon.content.contains("AND,((DOMAIN-SUFFIX,ads.example),(NOT,((DOMAIN,ads.example)))),REJECT\n"), loon.content)
         XCTAssertTrue(loon.content.contains("DOMAIN,exact.example,Proxy\n"), loon.content)
-        XCTAssertFalse(loon.content.contains("ads-*"), loon.content)
-        XCTAssertTrue(loon.diagnostics.first?.contains("1 条拦截规则") == true, "\(loon.diagnostics)")
+        // Other globs use DOMAIN-WILDCARD (Loon 3.5.3, build 1008+).
+        XCTAssertTrue(loon.content.contains("DOMAIN-WILDCARD,ads-*.example.com,REJECT\n"), loon.content)
+        XCTAssertFalse(loon.diagnostics.contains { $0.contains("拦截规则") }, "\(loon.diagnostics)")
     }
 
     func testSingBoxSpellsOutIPASNFromTheBundledDatabase() throws {

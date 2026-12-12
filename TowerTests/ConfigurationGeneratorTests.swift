@@ -50,19 +50,34 @@ final class ConfigurationGeneratorTests: XCTestCase {
         }
     }
 
-    func testClashAppUsesTheSameClashYAMLDocumentAsStash() throws {
+    /// The "Clash" app reads the same proxies, groups and rules as Stash, but
+    /// its core is mihomo (clash.md), so DNS and the terminal GEOIP follow
+    /// the other mihomo apps: DNS through the node group with a Chinese
+    /// subnet, and GEOIP resolved before MATCH.
+    func testClashAppSharesStashYAMLExceptMihomoDNS() throws {
         let clashApp = try XCTUnwrap(ClientTarget(rawValue: "clash-apple"))
         let preset = RulePreset.builtIns[0]
         let generator = ConfigurationGenerator()
 
         let stash = generator.generate(nodes: nodes, preset: preset, target: .clash)
         let clash = generator.generate(nodes: nodes, preset: preset, target: clashApp)
+        let clashMi = generator.generate(nodes: nodes, preset: preset, target: .clashMi)
 
         XCTAssertTrue(clash.content.hasPrefix("# Generated locally by 塔台 for Clash"))
-        XCTAssertEqual(
-            clash.content.replacingOccurrences(of: "for Clash", with: "for Stash"),
-            stash.content
-        )
+        func section(_ text: String, from start: String) -> String {
+            guard let range = text.range(of: "\n" + start) else { return "" }
+            return String(text[range.lowerBound...])
+        }
+        func normalized(_ text: String) -> String {
+            section(text, from: "proxies:").replacingOccurrences(of: ",no-resolve", with: "")
+        }
+        XCTAssertFalse(normalized(clash.content).isEmpty)
+        XCTAssertEqual(normalized(clash.content), normalized(stash.content))
+        func dns(_ text: String) -> String? { section(text, from: "dns:").components(separatedBy: "\nproxies:").first }
+        XCTAssertEqual(dns(clash.content), dns(clashMi.content))
+        XCTAssertTrue(dns(clash.content)?.contains("&ecs=") == true, clash.content)
+        XCTAssertTrue(clash.content.contains("&ecs="), clash.content)
+        XCTAssertFalse(stash.content.contains("&ecs="), stash.content)
         XCTAssertEqual(clash.supportedNodeCount, stash.supportedNodeCount)
         XCTAssertEqual(clash.skippedNodeCount, stash.skippedNodeCount)
         XCTAssertEqual(clash.ruleCount, stash.ruleCount)
@@ -95,7 +110,9 @@ final class ConfigurationGeneratorTests: XCTestCase {
         }
     }
 
-    func testSurgeSkipsUnsupportedVLESSAndReportsIt() {
+    /// Surge iOS 6.0 / Mac 6.12 have a `vless` policy, so exported files
+    /// carry it like any other node.
+    func testSurgeWritesVLESSIntoTheFile() {
         let vless = ProxyNode(
             kind: .vless,
             name: "VLESS",
@@ -111,9 +128,10 @@ final class ConfigurationGeneratorTests: XCTestCase {
             target: .surge
         )
 
-        XCTAssertEqual(result.supportedNodeCount, 2)
-        XCTAssertEqual(result.skippedNodeCount, 1)
-        XCTAssertFalse(result.content.contains("vless.example.com"))
+        XCTAssertEqual(result.supportedNodeCount, 3)
+        XCTAssertEqual(result.skippedNodeCount, 0)
+        XCTAssertFalse(result.diagnostics.contains { $0.contains("TestFlight") })
+        XCTAssertTrue(result.content.contains("VLESS = vless, vless.example.com, 443,"), result.content)
     }
 
     func testLegacySelfConfigurationPresetDoesNotShipRulePayloads() {
@@ -154,6 +172,7 @@ final class ConfigurationGeneratorTests: XCTestCase {
             .mihomoParty: "  - name: \"AI服务\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"♻️ 自动选择\"\n      - \"🎛️ 手动切换\"",
             .clashMi: "  - name: \"AI服务\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"♻️ 自动选择\"\n      - \"🎛️ 手动切换\"",
             .karing: "  - name: \"AI服务\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"♻️ 自动选择\"\n      - \"🎛️ 手动切换\"",
+            .pharos: "  - name: \"AI服务\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"♻️ 自动选择\"\n      - \"🎛️ 手动切换\"",
             .surge: "AI服务 = select, 🚀 节点选择, ♻️ 自动选择, 🎛️ 手动切换",
             .surgeMac: "AI服务 = select, 🚀 节点选择, ♻️ 自动选择, 🎛️ 手动切换",
             .shadowrocket: "  - name: \"AI服务\"\n    type: select\n    proxies:\n      - \"🚀 节点选择\"\n      - \"♻️ 自动选择\"\n      - \"🎛️ 手动切换\"",
@@ -628,11 +647,12 @@ final class ConfigurationGeneratorTests: XCTestCase {
         let snell = ProxyNode(kind: .snell, name: "Private", server: "snell.example", port: 443,
             password: "psk", version: 4, rawURI: "snell://test")
         let unsupported = ProxyNode(kind: .vless, name: "VLESS", server: "vless.example", port: 443,
-            uuid: "5d1c3d8f-77b7-45c7-98c7-6fa54d37766e", rawURI: "vless://test")
+            uuid: "5d1c3d8f-77b7-45c7-98c7-6fa54d37766e", transport: "grpc", rawURI: "vless://test")
         for target in [ClientTarget.surge, .surgeMac] {
             let result = ConfigurationGenerator().generateNodeSubscription(
                 nodes: nodes + [snell, unsupported], target: target, excludedKinds: [.vmess])
             XCTAssertEqual(result.supportedNodeCount, 2)
+            // VMess is filtered out; VLESS gRPC without TLS has no Surge form.
             XCTAssertEqual(result.skippedNodeCount, 2)
             XCTAssertEqual(result.ruleCount, 0)
             XCTAssertTrue(result.content.contains("Hong Kong = ss, hk.example.com, 8388"))

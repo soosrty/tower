@@ -51,8 +51,11 @@ CloudSyncStore 使用只追加的 `state-versions-v2` 版本图保存快照和�
 - RuleScheme 保留策略组、节点正则、规则顺序；定制层和自定义规则流独立保存，刷新上游不覆盖。
 - 最终兜底和被引用基础组自动保留；地区组不互引或引用包含自己的父组。
 - RuleSetEmissionPlanner 仅引用内容、源哈希、覆盖条数、产物提交均验证通过的规则集，无法无损表示的部分交给生成器内联。
+  - 内置 ACL4SSR：Surge 引用原列表；mihomo 系和 Stash 用 MRS；sing-box MT 和 Hiddify 用 SRS（sing-box MT 的 DNS 规则另引用同一列表的纯域名 SRS）；Loon / QuanX / Egern 用塔台发布的同内容列表，覆盖类型由 App 按随包文本独立复算。
+  - 「我的规则集」里没有链接的连续规则，在 Surge 写成 `[Ruleset]`，mihomo 系和 Stash 写成 `type: inline` provider；分组补充规则仍逐条写在最前。
+  - 规则集下载：mihomo 系不写 `proxy:`，按配置自己的规则走（实测命中 github 关键词经节点选择）；Hiddify 用 `download_detour`，sing-box MT 用 `http_client`。
 - ACL4SSR_ 前缀防止资源拍平覆盖；Self-Configuration 只允许手动下载。
-- MRS/SRS 编译、反向校验和双提交发布见 [RELEASING](RELEASING.md)。
+- MRS/SRS 与 Loon / QuanX / Egern 列表的生成、反向校验和双提交发布见 [RELEASING](RELEASING.md)。
 
 ## 完整配置与节点订阅生成
 
@@ -62,10 +65,11 @@ ConfigurationGenerator 按 ClientTarget 与能力矩阵输出 INI / YAML / JSON 
 - Hiddify、sing-box MT 各有协议矩阵和导入身份；Egern 使用独立 YAML 结构。
 - SingBoxDNSPolicy 仅处理官方 sing-box MT 的「规则判定 / 全局代理 / 直接连接」与 DNS 联动。全局 selector 默认自动选择全部节点，也可手选，DNS 通过独立 detour 跟随。递归检查代理组是否可能到达 DIRECT，必要时创建无直连候选的自动组；DNS 域名规则从同一份本机缓存投影，保持优先级，不依赖远端 SRS 是否启用。普通目标先经 DNS 规则解析，节点启动解析继续独立；严格保护不回退直连。Hiddify 不套用该适配层。
 - Surge / Surge Mac 的仅节点模式输出 `policy-path` 纯策略列表，主操作复制聚合订阅链接；WireGuard 需要独立配置节，继续使用完整配置。节点模式能力与 URL Scheme 导入能力分开建模。
-- Anywhere / V2Box 仅节点订阅；AnywhereExport 负责独立 URI 参数映射和无法保真节点过滤，规则由目标客户端管理。QuanX 分享完整文件，不假装远程资源 API 能导入策略组。
+- Anywhere / V2Box 仅节点订阅；AnywhereExport 负责独立 URI 参数映射和无法保真节点过滤，规则由目标客户端管理。有跳过证书校验的 VLESS（TLS，raw / HTTPUpgrade）/ Trojan / AnyTLS 节点时，另生成 AJSON（`GeneratedConfiguration.anywhereAJSON`），本机临时服务只对带 `X-Anywhere-Format: ajson/1` 的请求返回它，其余节点在文档里仍是原链接。此时兼容数按一键导入计算，另加一条兼容性提示说明复制文本或存文件不含这些节点。QuanX 分享完整文件，不假装远程资源 API 能导入策略组。
 - 分流规则按条件树转换方言（`RoutingRuleCapabilities`）：Surge、mihomo 系、Stash、Loon、Shadowrocket 共用这一套，每个目标只输出自己文档列出的规则类型和选项，选项写在策略名后面；sing-box 和 Egern 有各自基于同一条件树的写法；QuanX 仍走 `mappedRule` 的逐字段路径。不能表达的规则跳过并提示；拦截规则被跳过时，在提示最前面汇总条数，不阻止导出。MRS 规则集不下载、不解码，只给 mihomo 系远程引用。
 - Loon 和 QuanX 先匹配本地规则、再匹配远程列表，规划器会把排在本地规则前面的远程列表改为内联。
 - 名称必须转义，不能让不可信 remark 注入规则。
+- 策略组图标：`PolicyGroupEmoji` 是唯一的 Emoji 识别器（名字自带 → 服务 / 类别 → 地区 → 组的作用 → 组里的规则列表 → 成员 → 类型兜底；导出和自动补全用带方案的 `recognized(for:in:)`）；`RuleScheme.withPolicyGroupIcons` 在生成时把它换成 Fluent Emoji 3D 或圆形国旗的地址，写在 `tower-icon` 参数里，由各格式输出为 `icon-url` / `icon` / `img-url`；能画图标的客户端同时去掉名字里的 Emoji，所有引用一起改名。地区组名字保留国旗 Emoji，同时写圆形国旗图标（Surge 除外，`regionIconsFromName`）；QuanX 用塔台发布的 144px 圆底图（`PolicyGroupIconCatalog.circleURL`，raw.githubusercontent.com），覆盖全部 Fluent Emoji 和国旗；未发布前写 SF Symbols（`<名称>.system`），只覆盖 `PolicyGroupIconSupport.symbols` 的键，其余保留名字里的 Emoji。导入方案的「自动补全 Emoji」（`ruleGroupEmojiAutofill`）只对新导入的默认开启。
 - 代理集合仅为明确支持的完整配置传入 RemoteSubscriptionLink，自有节点内联。
 - Tailscale 内网（`TailnetConnection`）不是节点：
   - `TailnetConfigurationWriter` 在生成之后，把它写进完整配置：一个不被任何组引用的策略，加上置顶规则。内置方案和导入方案共用这一处。

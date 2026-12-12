@@ -567,8 +567,15 @@ struct AddSourceSheet: View {
         if manualDraft.kind == .trustTunnel {
             Section {
                 Toggle("使用 HTTP/3（QUIC）", isOn: $manualDraft.trustTunnelQUIC)
+                TextField("客户端随机数认证密钥（可选）", text: $manualDraft.trustTunnelAuthKey)
+                    .focused($focusedField, equals: .manual("trustTunnelAuthKey"))
+                    .font(.footnote.monospaced())
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
             } header: {
                 Text(verbatim: "TrustTunnel")
+            } footer: {
+                Text("只在服务器的 rules.toml 设置了 client_random_auth_key 时填写。目前只有 Surge 测试版支持，其他客户端会跳过此节点。")
             }
         }
 
@@ -663,12 +670,16 @@ struct AddSourceSheet: View {
                         Text("无").tag("")
                         Text("XTLS Vision").tag("xtls-rprx-vision")
                     }
+                    Toggle("服务端支持 X25519MLKEM768", isOn: $manualDraft.realitySupportsX25519MLKEM768)
                 }
             } header: {
                 Text("传输安全")
             } footer: {
                 if manualDraft.security == "reality" {
-                    Text("REALITY 公钥必须与服务器一致；当前仅支持 TCP 或 gRPC 传输。")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("REALITY 公钥必须与服务器一致；当前仅支持 TCP 或 gRPC 传输。")
+                        Text("Mihomo 默认不发送 X25519MLKEM768；新版 Xray 服务端报「REALITY authentication failed」时再打开，只写入 Mihomo 系配置。")
+                    }
                 }
             }
         }

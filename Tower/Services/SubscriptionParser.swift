@@ -75,7 +75,34 @@ struct SubscriptionService: SubscriptionFetching {
 
     /// The same subscription asked for in Clash's dialect, purely to read the
     /// quota header. `nil` when the caller already pinned a flag themselves.
-    private static func quotaProbe(for url: URL) -> URL? {
+    ///
+    /// A subconverter link (`…/sub?target=clash&url=<airport>`) is probed at
+    /// the airport link it wraps: the converter ignores `flag`, and whether it
+    /// passes the airport's header along varies from request to request. Only
+    /// the header is read, so the node list still comes from the link the
+    /// user pasted.
+    static func quotaProbe(for url: URL) -> URL? {
+        if let wrapped = convertedSubscriptionURL(in: url) {
+            return clashFlagged(wrapped) ?? wrapped
+        }
+        return clashFlagged(url)
+    }
+
+    /// The airport link inside a subconverter request, when there is exactly one.
+    static func convertedSubscriptionURL(in url: URL) -> URL? {
+        guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              items.contains(where: { $0.name.lowercased() == "target" }),
+              let value = items.first(where: { $0.name.lowercased() == "url" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+              !value.contains("|"),
+              let wrapped = URL(string: value),
+              let scheme = wrapped.scheme?.lowercased(),
+              ["http", "https"].contains(scheme),
+              wrapped.host != nil else { return nil }
+        return wrapped
+    }
+
+    private static func clashFlagged(_ url: URL) -> URL? {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return nil
         }
@@ -1117,6 +1144,71 @@ struct SubscriptionParser {
         )
     }
 
+    /// Xray's XHTTP `extra` JSON (headers, padding, XMUX, split download…)
+    /// changes what goes on the wire. Tower keeps only mode, path and host, so
+    /// a link carrying a non-empty `extra` is rejected instead of exported as
+    /// a node that looks fine and cannot connect.
+    static func xhttpExtraIsEmpty(_ extra: String?) -> Bool {
+        guard let extra = extra?.trimmingCharacters(in: .whitespacesAndNewlines), !extra.isEmpty else { return true }
+        guard let object = try? JSONSerialization.jsonObject(with: Data(extra.utf8)) as? [String: Any] else { return false }
+        return object.isEmpty
+    }
+
+    /// mihomo's `xhttp-opts` beyond path / host / mode (and a Host-only
+    /// `headers`) cannot be carried through Tower's node model.
+    func clashXHTTPOptionsAreExpressible(_ raw: [String: String]) -> Bool {
+        let allowed: Set<String> = ["path", "host", "mode"]
+        func headersAreHostOnly(_ value: String) -> Bool {
+            parseInlineYAMLMap(value).keys.allSatisfy { $0.lowercased() == "host" }
+        }
+        var keys: [(String, String)] = raw.compactMap { key, value in
+            key.hasPrefix("xhttp-opts.") ? (String(key.dropFirst("xhttp-opts.".count)), value) : nil
+        }
+        if let inline = raw["xhttp-opts"] {
+            keys += parseInlineYAMLMap(inline).map { ($0.key, $0.value) }
+        }
+        // The block-style reader flattens nested maps onto the proxy, so
+        // xhttp-only keys (wiki.metacubex.one, xhttp-opts) show up there.
+        let xhttpOnly: Set<String> = ["download-settings", "reuse-settings", "xmux", "no-grpc-header",
+                                       "x-padding-bytes", "sc-max-each-post-bytes", "sc-min-posts-interval-ms",
+                                       "sc-max-buffered-posts", "sc-stream-up-server-secs"]
+        if raw.keys.contains(where: { xhttpOnly.contains($0.lowercased()) }) { return false }
+        return keys.allSatisfy { key, value in
+            let lower = key.lowercased()
+            if allowed.contains(lower) { return true }
+            if lower == "headers" { return headersAreHostOnly(value) }
+            if lower.hasPrefix("headers.") { return lower == "headers.host" }
+            return false
+        }
+    }
+
+    /// Snell v6 `mode` (manual.nssurge.com/policies/snell.html) must match
+    /// the server. Tower stores no mode, so only the default — written or
+    /// omitted — can be exported faithfully; `unshaped` / `unsafe-raw` nodes
+    /// are rejected rather than exported as a v6 node that cannot connect.
+    static func snellModeIsDefault(_ mode: String?) -> Bool {
+        guard let mode = mode?.trimmingCharacters(in: .whitespaces), !mode.isEmpty else { return true }
+        return mode.lowercased() == "default"
+    }
+
+    /// Builds before 1.0.34 (81) ignored `shadow-tls-*` on Snell lines, so a
+    /// node pasted then is saved as plain Snell while its `rawURI` still holds
+    /// the wrapper. Local nodes are never re-parsed, so without this the
+    /// Surge export kept omitting the ShadowTLS password after the fix.
+    func restoringSnellShadowTLS(_ node: ProxyNode) -> ProxyNode {
+        guard node.kind == .snell, node.shadowTLS == nil,
+              node.rawURI.lowercased().contains("shadow-tls-"),
+              let reparsed = parseSnellLine(node.rawURI, sourceID: node.sourceID),
+              let shadowTLS = reparsed.shadowTLS,
+              reparsed.server == node.server, reparsed.port == node.port,
+              reparsed.password == node.password else { return node }
+        var node = node
+        node.plugin = reparsed.plugin
+        node.shadowTLS = shadowTLS
+        node.udpRelayEnabled = reparsed.udpRelayEnabled
+        return node
+    }
+
     /// A Surge proxy line: `名称 = snell, 主机, 端口, psk=…, version=4, obfs=http`.
     ///
     /// Positional fields come first, then `key=value` options in any order.
@@ -1144,7 +1236,25 @@ struct SubscriptionParser {
                 .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
             options[key] = value
         }
-        guard let psk = options["psk"], !psk.isEmpty else { return nil }
+        guard let psk = options["psk"], !psk.isEmpty,
+              Self.snellModeIsDefault(options["mode"]) else { return nil }
+
+        // Surge wraps Snell in ShadowTLS with the same `shadow-tls-*` fields
+        // as SS (manual.nssurge.com/policies/tls.html). Dropping them left a
+        // plain Snell node that cannot reach a ShadowTLS server.
+        var shadowTLS: ShadowTLSOptions?
+        let shadowTLSKeys = Set(options.keys.filter { $0.hasPrefix("shadow-tls-") })
+        if !shadowTLSKeys.isEmpty {
+            guard shadowTLSKeys.isSubset(of: ["shadow-tls-version", "shadow-tls-sni", "shadow-tls-password"]) else { return nil }
+            // Surge percent-decodes these values, matching the SS line reader.
+            func decoded(_ key: String) -> String? { options[key].map { $0.removingPercentEncoding ?? $0 } }
+            guard let parsed = shadowTLSOptions([
+                "version": decoded("shadow-tls-version") ?? "2",
+                "host": decoded("shadow-tls-sni") ?? "",
+                "password": decoded("shadow-tls-password") ?? ""
+            ]) else { return nil }
+            shadowTLS = parsed
+        }
 
         return ProxyNode(
             sourceID: sourceID,
@@ -1153,10 +1263,15 @@ struct SubscriptionParser {
             server: server,
             port: port,
             password: psk,
+            plugin: shadowTLS == nil ? nil : "shadow-tls",
+            shadowTLS: shadowTLS,
             hostHeader: options["obfs-host"],
             obfs: options["obfs"],
             obfsParam: options["obfs-host"],
             version: Int(options["version"] ?? ""),
+            // Only kept for wrapped nodes: ShadowTLS carries TCP, so UDP is
+            // exported only where the source line asked for it.
+            udpRelayEnabled: shadowTLS == nil ? nil : options["udp-relay"].map { boolString($0) },
             rawURI: raw
         )
     }
@@ -1316,6 +1431,7 @@ struct SubscriptionParser {
         let rawTransport = (query["type"] ?? query["network"] ?? query["obfs"])?
             .removingPercentEncoding?.lowercased()
         let transport = normalizedTransport(rawTransport)
+        if transport == "xhttp", !Self.xhttpExtraIsEmpty(query["extra"]?.removingPercentEncoding) { return nil }
         let flow = query["flow"]?.removingPercentEncoding
             ?? (query["xtls"] == "2" ? "xtls-rprx-vision" : nil)
         let name = proxyNameQueryValue(query) ?? fragmentName
@@ -1506,6 +1622,7 @@ struct SubscriptionParser {
         if kind == .tuic, tuicUUID == nil || tuicPassword == nil {
             return nil
         }
+        if transport == "xhttp", !Self.xhttpExtraIsEmpty(query["extra"]) { return nil }
 
         return ProxyNode(
             sourceID: sourceID,
@@ -1853,10 +1970,18 @@ struct SubscriptionParser {
         flushBlock()
         if !current.isEmpty { dictionaries.append(current) }
 
+        let hosts = clashHosts(lines)
         var nodes: [ProxyNode] = []
         var rejected = 0
         for rawDictionary in dictionaries {
-            let dictionary = flattenedClashProxy(rawDictionary)
+            var dictionary = flattenedClashProxy(rawDictionary)
+            let hostsSource = applyClashHosts(hosts, to: &dictionary)
+            let countBefore = nodes.count
+            defer {
+                if let hostsSource, nodes.count > countBefore {
+                    nodes[nodes.count - 1].hostsSourceServer = hostsSource
+                }
+            }
             if dictionary["type"]?.lowercased() == "masque" {
                 if let node = parseMASQUEClash(dictionary, sourceID: sourceID) { nodes.append(node) }
                 else { rejected += 1 }
@@ -1881,6 +2006,14 @@ struct SubscriptionParser {
             // AmneziaWG changes the handshake; as plain WireGuard the node
             // would import cleanly and never connect.
             if kind == .wireguard, dictionary.keys.contains(where: Self.isAmneziaWireGuardKey) {
+                rejected += 1
+                continue
+            }
+            if normalizedTransport(dictionary["network"]) == "xhttp", !clashXHTTPOptionsAreExpressible(rawDictionary) {
+                rejected += 1
+                continue
+            }
+            if kind == .snell, !Self.snellModeIsDefault(dictionary["mode"]) {
                 rejected += 1
                 continue
             }
@@ -1925,10 +2058,43 @@ struct SubscriptionParser {
                 for (key, value) in dictionary where key.hasPrefix("obfs-opts.") {
                     options[String(key.dropFirst("obfs-opts.".count))] = value
                 }
-                if let mode = options["mode"], !mode.isEmpty {
-                    obfsMode = mode
-                    obfsHost = options["host"]
+                if let mode = options["mode"]?.lowercased(), !mode.isEmpty {
+                    if mode == "shadow-tls" {
+                        // mihomo and Sub-Store (its Clash Meta and Shadowrocket
+                        // producers) write Snell + ShadowTLS as `obfs-opts:
+                        // {mode: shadow-tls, host, password, version}`. Reading
+                        // it as simple-obfs exported `obfs=shadow-tls` with the
+                        // ShadowTLS password and version dropped.
+                        guard dictionary["plugin"]?.isEmpty ?? true,
+                              let parsed = shadowTLSOptions(options.filter { $0.key != "mode" }) else {
+                            rejected += 1
+                            continue
+                        }
+                        sip003Plugin = "shadow-tls"
+                        shadowTLS = parsed
+                    } else if ["http", "tls"].contains(mode) {
+                        obfsMode = mode
+                        obfsHost = options["host"]
+                    } else {
+                        rejected += 1
+                        continue
+                    }
                 }
+            }
+            // Sub-Store / Stash write Snell + ShadowTLS with the same
+            // `plugin: shadow-tls` object as SS. Ignoring it imported plain
+            // Snell, so the Surge export lost the ShadowTLS password.
+            if kind == .snell, let plugin = dictionary["plugin"]?.lowercased(), !plugin.isEmpty {
+                var options = parseInlineYAMLMap(dictionary["plugin-opts"] ?? "")
+                for (key, value) in dictionary where key.hasPrefix("plugin-opts.") {
+                    options[String(key.dropFirst("plugin-opts.".count))] = value
+                }
+                guard plugin == "shadow-tls", let parsed = shadowTLSOptions(options) else {
+                    rejected += 1
+                    continue
+                }
+                sip003Plugin = "shadow-tls"
+                shadowTLS = parsed
             }
             if kind == .shadowsocks, let plugin = dictionary["plugin"]?.lowercased(), !plugin.isEmpty {
                 var options = parseInlineYAMLMap(dictionary["plugin-opts"] ?? "")
@@ -2025,7 +2191,7 @@ struct SubscriptionParser {
                 congestionControl: dictionary["congestion-controller"]
                     ?? dictionary["congestion_control"],
                 udpRelayMode: dictionary["udp-relay-mode"],
-                udpRelayEnabled: [.shadowsocks, .trustTunnel].contains(kind) ? dictionary["udp"].map { boolString($0) } : nil,
+                udpRelayEnabled: [.shadowsocks, .trustTunnel].contains(kind) || shadowTLS != nil ? dictionary["udp"].map { boolString($0) } : nil,
                 portHopping: dictionary["ports"]
                     ?? dictionary["mport"]
                     ?? dictionary["server-ports"]
@@ -2054,6 +2220,10 @@ struct SubscriptionParser {
                     : nil,
                 rawURI: "clash://local/\(UUID().uuidString)",
                 vlessEncryption: kind == .vless ? vlessEncryption(dictionary["encryption"]) : nil,
+                // issue #57: dropping it made Mihomo strip the key share a
+                // new Xray REALITY server requires. Only `true` is kept.
+                realitySupportsX25519MLKEM768: hasRealityOptions
+                    && boolString(dictionary["support-x25519mlkem768"]) ? true : nil,
                 ssh: kind == .ssh ? SSHOptions(
                     privateKey: dictionary["private-key"].flatMap { $0.isEmpty ? nil : $0 },
                     privateKeyPassphrase: dictionary["private-key-passphrase"].flatMap { $0.isEmpty ? nil : $0 },
@@ -2067,6 +2237,99 @@ struct SubscriptionParser {
             nodes: nodes,
             rejectedLineCount: dictionaries.isEmpty ? 1 : rejected
         )
+    }
+
+    /// The profile's top-level `hosts:` table, for the node servers it remaps.
+    ///
+    /// Airports rotate entry domains this way: every node keeps `server:
+    /// old.example` and `hosts` points that name at the new entry. Mihomo
+    /// consults `hosts` before resolving a node server, so their own profile
+    /// connects; reading only `proxies:` left every node dialling the dead
+    /// name. Only plain hostnames and IP addresses are accepted as targets,
+    /// and a list keeps its first entry.
+    private func clashHosts(_ lines: [String]) -> [String: String] {
+        guard let start = lines.firstIndex(where: {
+            !$0.hasPrefix(" ") && !$0.hasPrefix("\t")
+                && $0.trimmingCharacters(in: .whitespacesAndNewlines) == "hosts:"
+        }) else { return [:] }
+        var table: [String: String] = [:]
+        var pendingKey: String?
+        for rawLine in lines.dropFirst(start + 1) {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+            if !rawLine.hasPrefix(" ") && !rawLine.hasPrefix("\t") { break }
+            if trimmed.hasPrefix("-") {
+                guard let key = pendingKey, table[key] == nil,
+                      let target = hostsTarget(String(trimmed.dropFirst())) else { continue }
+                table[key] = target
+                continue
+            }
+            guard let pair = parseYAMLPair(trimmed) else { pendingKey = nil; continue }
+            let key = pair.0.trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+            if pair.1.isEmpty {
+                pendingKey = key
+            } else {
+                pendingKey = nil
+                if let target = hostsTarget(pair.1) { table[key] = target }
+            }
+        }
+        return table
+    }
+
+    private func hostsTarget(_ raw: String) -> String? {
+        guard let value = clashYAMLScalar(yamlScalar(raw.trimmingCharacters(in: .whitespaces)))?
+            .lowercased() else { return nil }
+        let host = normalizedHost(value)
+        if IPv4Address(host) != nil || IPv6Address(host) != nil { return host }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789.-")
+        guard host.count <= 253, host.contains("."), !host.hasPrefix("."), !host.hasPrefix("-"),
+              host.unicodeScalars.allSatisfy(allowed.contains) else { return nil }
+        return host
+    }
+
+    /// Mihomo's domain-trie lookup: exact name, then `+.` (the name and every
+    /// subdomain), `.` (subdomains only) and `*.` (exactly one more label).
+    private func hostsLookup(_ name: String, in table: [String: String]) -> String? {
+        if let exact = table[name] { return exact }
+        let labels = name.split(separator: ".").map(String.init)
+        if let plus = table["+." + name] { return plus }
+        for index in 1..<max(labels.count, 1) {
+            let parent = labels[index...].joined(separator: ".")
+            if index == 1, let star = table["*." + parent] { return star }
+            if let plus = table["+." + parent] { return plus }
+            if let dot = table["." + parent] { return dot }
+        }
+        return nil
+    }
+
+    /// Points a proxy at the address `hosts` gives its server name and returns
+    /// the original name. The TLS server name and HTTP Host default to that
+    /// original name in mihomo, which keeps dialling the remapped address
+    /// with them, so both are pinned before the server is replaced.
+    private func applyClashHosts(_ table: [String: String], to dictionary: inout [String: String]) -> String? {
+        guard !table.isEmpty, let raw = dictionary["server"] else { return nil }
+        let original = normalizedHost(raw).lowercased()
+        guard IPv4Address(original) == nil, IPv6Address(original) == nil else { return nil }
+        var target = original
+        var seen: Set<String> = [original]
+        // A target may itself be remapped; mihomo follows that chain.
+        while let next = hostsLookup(target, in: table), seen.insert(next).inserted {
+            target = next
+        }
+        guard target != original else { return nil }
+
+        let kind = dictionary["type"].flatMap { clashKind($0.lowercased()) }
+        let usesTLS = boolString(dictionary["tls"])
+            || [.trojan, .trustTunnel, .hysteria, .hysteria2, .tuic, .anytls, .masque].contains(kind)
+        if usesTLS, (dictionary["servername"] ?? "").isEmpty, (dictionary["sni"] ?? "").isEmpty {
+            dictionary["sni"] = original
+        }
+        if ["ws", "httpupgrade", "h2", "http", "xhttp"].contains(normalizedTransport(dictionary["network"]) ?? ""),
+           (dictionary["host"] ?? "").isEmpty, (dictionary["authority"] ?? "").isEmpty {
+            dictionary["host"] = original
+        }
+        dictionary["server"] = IPv6Address(target) != nil ? "[\(target)]" : target
+        return original
     }
 
     /// Clash producers occasionally encode a single REALITY short id as a
@@ -2150,6 +2413,9 @@ struct SubscriptionParser {
             let reality = parseInlineYAMLMap(rawReality)
             if result["public-key"] == nil { result["public-key"] = reality["public-key"] }
             if result["short-id"] == nil { result["short-id"] = reality["short-id"] }
+            if result["support-x25519mlkem768"] == nil {
+                result["support-x25519mlkem768"] = reality["support-x25519mlkem768"]
+            }
         }
 
         let transportOptionKeys = [

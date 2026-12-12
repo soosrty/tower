@@ -8,6 +8,46 @@ final class TransportGenerationTests: XCTestCase {
     private let generator = ConfigurationGenerator()
     private let uuid = "b831381d-6324-4d53-ad4f-8cda48b30811"
 
+    /// XHTTP `extra` (headers, padding, XMUX, split download) cannot be kept,
+    /// so such nodes are rejected; an empty `extra` is harmless.
+    func testXHTTPWithExtraSettingsIsRejected() throws {
+        let base = "vless://\(uuid)@x.example.com:443?security=tls&sni=x.example.com&type=xhttp&mode=auto&path=%2Fsplit"
+        XCTAssertNotNil(parser.parseURI(base + "#plain"))
+        XCTAssertNotNil(parser.parseURI(base + "&extra=%7B%7D#empty"))
+        let extra = "{\"xmux\":{\"maxConcurrency\":\"16-32\"}}".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
+        XCTAssertNil(parser.parseURI(base + "&extra=\(extra)#xmux"))
+
+        let yaml = """
+        proxies:
+          - name: plain
+            type: vless
+            server: x.example.com
+            port: 443
+            uuid: \(uuid)
+            tls: true
+            network: xhttp
+            xhttp-opts:
+              path: /split
+              mode: auto
+              headers:
+                Host: x.example.com
+          - name: download
+            type: vless
+            server: x.example.com
+            port: 443
+            uuid: \(uuid)
+            tls: true
+            network: xhttp
+            xhttp-opts:
+              path: /split
+              download-settings:
+                path: /down
+        """
+        let result = parser.parse(data: Data(yaml.utf8))
+        XCTAssertEqual(result.nodes.map(\.name), ["plain"])
+        XCTAssertEqual(result.nodes.first?.transportMode, "auto")
+    }
+
     func testVLESSGRPCURIKeepsServiceNameAndAuthority() throws {
         let uri = "vless://\(uuid)@grpc.example.com:443?security=tls&type=grpc"
             + "&serviceName=tower.Telemetry&authority=edge.example.com#GRPC"
@@ -38,11 +78,15 @@ final class TransportGenerationTests: XCTestCase {
     }
 
     func testUnsupportedGRPCIsSkippedInsteadOfDegradedToTCP() {
-        for target in [ClientTarget.surge, .loon, .quanx] {
+        for target in [ClientTarget.loon, .quanx] {
             let result = generate(target, transport: "grpc", path: "tower.Telemetry")
             XCTAssertEqual(result.supportedNodeCount, 0, "\(target.name) 不应降级 gRPC")
             XCTAssertEqual(result.skippedNodeCount, 1)
         }
+        // Surge 6 writes VLESS gRPC + TLS as `grpc=true`, never plain TCP.
+        let surge = generate(.surge, transport: "grpc", path: "tower.Telemetry")
+        XCTAssertEqual(surge.supportedNodeCount, 1)
+        XCTAssertTrue(surge.content.contains("grpc=true, grpc-service-name=tower.Telemetry"), surge.content)
 
         for target in [ClientTarget.clash, .clashMi, .karing, .shadowrocket, .hiddify, .egern, .singBox] {
             let result = generate(target, transport: "grpc", path: "tower.Telemetry")
@@ -54,11 +98,15 @@ final class TransportGenerationTests: XCTestCase {
         for target in [ClientTarget.clashApple, .clashMi, .karing, .shadowrocket] {
             XCTAssertEqual(generate(target, transport: "xhttp", path: "/split").supportedNodeCount, 1)
         }
-        for target in [ClientTarget.clash, .surge, .loon, .quanx, .hiddify, .egern, .singBox] {
+        for target in [ClientTarget.clash, .loon, .quanx, .hiddify, .egern, .singBox] {
             let result = generate(target, transport: "xhttp", path: "/split")
             XCTAssertEqual(result.supportedNodeCount, 0, "\(target.name) 不应吞掉 XHTTP 参数")
             XCTAssertEqual(result.skippedNodeCount, 1)
         }
+        // Surge iOS 6.0 / Mac 6.12 write `xhttp=true`.
+        let surge = generate(.surge, transport: "xhttp", path: "/split")
+        XCTAssertEqual(surge.supportedNodeCount, 1)
+        XCTAssertTrue(surge.content.contains("xhttp=true, xhttp-path=/split"), surge.content)
     }
 
     func testShadowrocketWritesXHTTPAsStructuredTransport() {

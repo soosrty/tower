@@ -178,6 +178,29 @@ struct RuleScheme: Identifiable, Codable, Hashable {
             .filter { seen.insert($0).inserted }
     }
 
+    /// An imported profile's own groups (SHOP, GITHUB …) that `groupName` may
+    /// reference beyond the general-purpose targets above. Users nest these in
+    /// the Surge / Clash files they maintain, so hiding them left the editor
+    /// unable to express their own configuration. Groups that already reach
+    /// `groupName` are left out, so no choice here can create a loop. Bundled
+    /// schemes keep the narrower list: their service groups are destinations
+    /// for rules, not candidates for one another.
+    func additionalReferenceCandidates(
+        from candidateGroups: [RuleSchemeGroup]? = nil,
+        for groupName: String
+    ) -> [String] {
+        guard !isBundled else { return [] }
+        let candidateGroups = candidateGroups ?? groups
+        let primary = Set(routingTargetGroupNames(from: candidateGroups, excluding: groupName))
+        let loops = RuleSchemePolicyValidator.groupsReferencing(groupName, in: candidateGroups)
+        return candidateGroups.filter { group in
+            group.name != groupName
+                && !primary.contains(group.name)
+                && !loops.contains(group.name)
+                && ![.conditional, .relay, .unsupported].contains(group.kind)
+        }.map(\.name)
+    }
+
     /// Produces a valid, self-contained view of this scheme for generation.
     /// An explicit selection filters service rules, while the final policy and
     /// every transitively referenced helper group remain available.
@@ -314,7 +337,16 @@ struct RuleScheme: Identifiable, Codable, Hashable {
             validPolicies: validPolicies.subtracting(removedGroupNames)
         ) + mergedRulesets + finalRulesets
         if groupCustomization?.overridesNetworkSettings == true {
-            result.networkSettings = groupCustomization?.networkSettingsOverride
+            var settings = groupCustomization?.networkSettingsOverride
+            // The DNS panel (and "restore Tower DNS") edits DNS only; the
+            // source's skip-proxy / excluded routes are not on it and stay.
+            if let source = result.networkSettings, source.carriesBypassLists {
+                var merged = settings ?? RuleSchemeNetworkSettings()
+                merged.skipProxyHosts = source.skipProxyHosts
+                merged.tunExcludedRoutes = source.tunExcludedRoutes
+                settings = merged
+            }
+            result.networkSettings = settings
         }
 
         // Nil means the untouched default: reproduce every group exactly as
@@ -496,19 +528,41 @@ struct RuleScheme: Identifiable, Codable, Hashable {
         return [parts[0].uppercased(), parts[1].lowercased()].joined(separator: ",")
     }
 
-    /// Hides decorative leading emoji without breaking the graph between policy
+    /// Hides decorative leading emoji, or with `autofill` adds a recognised
+    /// one where a group has none, without breaking the graph between policy
     /// groups and rules. Every declaration and reference is renamed together.
-    func withGroupEmojis(_ enabled: Bool) -> RuleScheme {
-        guard !enabled else { return self }
-
-        let candidates = groups.map { ($0.name, Self.removingLeadingEmoji(from: $0.name)) }
-        let counts = Dictionary(grouping: candidates, by: \.1).mapValues(\.count)
-        let names = Dictionary(candidates.map { original, candidate in
-            // Keep the source names when removing decoration would create an
-            // ambiguous group reference.
-            (original, counts[candidate] == 1 ? candidate : original)
+    func withGroupEmojis(_ enabled: Bool, autofill: Bool = false) -> RuleScheme {
+        guard enabled else { return renamingGroups(Self.withoutEmoji(groups.map(\.name))) }
+        guard autofill else { return self }
+        // Only names something recognises; an unknown name keeps no emoji.
+        let filled = Dictionary(groups.compactMap { group -> (String, String)? in
+            guard PolicyGroupEmoji.leading(in: group.name) == nil,
+                  let emoji = PolicyGroupEmoji.recognized(for: group, in: self) else { return nil }
+            return (group.name, "\(emoji) \(group.name)")
         }, uniquingKeysWith: { first, _ in first })
+        let taken = Set(groups.map(\.name))
+        return renamingGroups(filled.filter { !taken.contains($0.value) })
+    }
 
+    /// For clients that draw a group's icon themselves: names without their
+    /// leading emoji, and the emoji each renamed group had, by new name.
+    func withoutGroupEmojis(only selected: Set<String>? = nil) -> (scheme: RuleScheme, renamed: [String: String]) {
+        let names = Self.withoutEmoji(groups.map(\.name)).filter { selected?.contains($0.key) ?? true }
+        return (renamingGroups(names), names)
+    }
+
+    /// Removing decoration that would leave two groups with one name keeps
+    /// both source names instead, so no reference becomes ambiguous.
+    private static func withoutEmoji(_ names: [String]) -> [String: String] {
+        let candidates = names.map { ($0, removingLeadingEmoji(from: $0)) }
+        let counts = Dictionary(grouping: candidates, by: \.1).mapValues(\.count)
+        return Dictionary(candidates.compactMap { original, candidate in
+            counts[candidate] == 1 && candidate != original ? (original, candidate) : nil
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func renamingGroups(_ names: [String: String]) -> RuleScheme {
+        guard !names.isEmpty else { return self }
         func renamed(_ name: String) -> String { names[name] ?? name }
 
         var result = self
@@ -528,11 +582,16 @@ struct RuleScheme: Identifiable, Codable, Hashable {
                 algorithm: group.algorithm,
                 sourceType: group.sourceType,
                 sourceFormat: group.sourceFormat,
-                parameters: group.renamedParameters(using: renamed)
+                parameters: group.renamedParameters(using: renamed),
+                isCustomNodeFilter: group.isCustomNodeFilter
             )
         }
         result.rulesets = rulesets.map {
-            RuleSchemeRuleset(groupName: renamed($0.groupName), resource: $0.resource, options: $0.options, provider: $0.provider)
+            var ruleset = RuleSchemeRuleset(groupName: renamed($0.groupName), resource: $0.resource,
+                                            options: $0.options, provider: $0.provider)
+            // Display-only, but the exporter groups a library rule set by it.
+            ruleset.origin = $0.origin
+            return ruleset
         }
         return result
     }
@@ -710,6 +769,13 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
     var remoteDNSServers: [String]
     var proxyTestURLString: String?
     var dnsProtectionMode: RuleSchemeDNSProtectionMode
+    /// Surge / Loon / Shadowrocket `skip-proxy` host list from the imported
+    /// source. Written only to clients whose manual documents the key.
+    var skipProxyHosts: [String]
+    /// IPv4/IPv6 CIDRs from Surge `tun-excluded-routes` or Loon /
+    /// Shadowrocket `bypass-tun`; domain entries of `bypass-tun` are dropped
+    /// because Surge accepts CIDRs only.
+    var tunExcludedRoutes: [String]
 
     init(
         ipv6Enabled: Bool? = nil,
@@ -717,7 +783,9 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
         encryptedDNSServers: [String] = [],
         remoteDNSServers: [String] = [],
         proxyTestURLString: String? = nil,
-        dnsProtectionMode: RuleSchemeDNSProtectionMode = .standard
+        dnsProtectionMode: RuleSchemeDNSProtectionMode = .standard,
+        skipProxyHosts: [String] = [],
+        tunExcludedRoutes: [String] = []
     ) {
         self.ipv6Enabled = ipv6Enabled
         self.dnsServers = dnsServers
@@ -725,15 +793,56 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
         self.remoteDNSServers = remoteDNSServers
         self.proxyTestURLString = proxyTestURLString
         self.dnsProtectionMode = dnsProtectionMode
+        self.skipProxyHosts = skipProxyHosts
+        self.tunExcludedRoutes = tunExcludedRoutes
     }
 
     var isEmpty: Bool {
-        ipv6Enabled == nil
-            && dnsServers.isEmpty
-            && encryptedDNSServers.isEmpty
-            && remoteDNSServers.isEmpty
-            && proxyTestURLString == nil
-            && dnsProtectionMode == .standard
+        !carriesDNSSettings && !carriesBypassLists
+    }
+
+    /// False when the source set only bypass lists: DNS then keeps every
+    /// exporter's built-in default, exactly as with no settings at all.
+    var carriesDNSSettings: Bool {
+        ipv6Enabled != nil
+            || !dnsServers.isEmpty
+            || !encryptedDNSServers.isEmpty
+            || !remoteDNSServers.isEmpty
+            || proxyTestURLString != nil
+            || dnsProtectionMode != .standard
+    }
+
+    var carriesBypassLists: Bool {
+        !skipProxyHosts.isEmpty || !tunExcludedRoutes.isEmpty
+    }
+
+    /// A Surge host-list entry: domain, `*` wildcard, IP, `192.168.2.*` or
+    /// CIDR. Anything else (spaces, `=`, control characters) is dropped so a
+    /// source line can never break out of its `[General]` key.
+    static func normalizedSkipProxyHost(_ value: String) -> String? {
+        let candidate = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !candidate.isEmpty, candidate.count <= 253,
+              candidate.unicodeScalars.contains(where: { CharacterSet.alphanumerics.contains($0) }) else {
+            return nil
+        }
+        let allowed = CharacterSet(charactersIn:
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_*:/")
+        guard candidate.unicodeScalars.allSatisfy(allowed.contains) else { return nil }
+        return candidate
+    }
+
+    /// An IPv4 or IPv6 CIDR with a prefix in range, as `tun-excluded-routes`
+    /// and `bypass-tun` both accept.
+    static func normalizedExcludedRoute(_ value: String) -> String? {
+        let candidate = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = candidate.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, let prefix = Int(parts[1]), String(prefix) == parts[1] else { return nil }
+        let address = String(parts[0])
+        var ipv4 = in_addr()
+        if inet_pton(AF_INET, address, &ipv4) == 1 { return (0...32).contains(prefix) ? candidate : nil }
+        var ipv6 = in6_addr()
+        if inet_pton(AF_INET6, address, &ipv6) == 1 { return (0...128).contains(prefix) ? candidate : nil }
+        return nil
     }
 
     /// Plain DNS fields are emitted into every supported client without a URL
@@ -759,6 +868,8 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
         case remoteDNSServers
         case proxyTestURLString
         case dnsProtectionMode
+        case skipProxyHosts
+        case tunExcludedRoutes
     }
 
     init(from decoder: Decoder) throws {
@@ -777,6 +888,8 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
         let modeValue = try container.decodeIfPresent(String.self, forKey: .dnsProtectionMode)
         dnsProtectionMode = modeValue.flatMap(RuleSchemeDNSProtectionMode.init(rawValue:))
             ?? .standard
+        skipProxyHosts = try container.decodeIfPresent([String].self, forKey: .skipProxyHosts) ?? []
+        tunExcludedRoutes = try container.decodeIfPresent([String].self, forKey: .tunExcludedRoutes) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -787,6 +900,8 @@ struct RuleSchemeNetworkSettings: Codable, Hashable {
         if !remoteDNSServers.isEmpty { try container.encode(remoteDNSServers, forKey: .remoteDNSServers) }
         try container.encodeIfPresent(proxyTestURLString, forKey: .proxyTestURLString)
         try container.encode(dnsProtectionMode.rawValue, forKey: .dnsProtectionMode)
+        if !skipProxyHosts.isEmpty { try container.encode(skipProxyHosts, forKey: .skipProxyHosts) }
+        if !tunExcludedRoutes.isEmpty { try container.encode(tunExcludedRoutes, forKey: .tunExcludedRoutes) }
     }
 
     static let towerDefault = RuleSchemeNetworkSettings(
@@ -1102,6 +1217,24 @@ struct RuleSchemeCustomization: Codable, Hashable {
         self.removedGroupNames = removedGroupNames
         self.networkSettingsOverride = networkSettingsOverride
         self.overridesNetworkSettings = overridesNetworkSettings
+    }
+
+    /// Written by hand only to sort `removedGroupNames`: `JSONEncoder` writes a
+    /// `Set` in hash order, which changes from one decode to the next, and
+    /// iCloud sync compares the encoded snapshots, so two identical states
+    /// looked like a conflict forever (issue #49). Keep every key here.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(schemeID, forKey: .schemeID)
+        try container.encodeIfPresent(addedNodeGroups, forKey: .addedNodeGroups)
+        try container.encode(groupOrder, forKey: .groupOrder)
+        try container.encodeIfPresent(rulePriorityOrder, forKey: .rulePriorityOrder)
+        try container.encodeIfPresent(matchingOrder, forKey: .matchingOrder)
+        try container.encode(groupOverrides, forKey: .groupOverrides)
+        try container.encodeIfPresent(groupRenames, forKey: .groupRenames)
+        try container.encodeIfPresent(removedGroupNames?.sorted(), forKey: .removedGroupNames)
+        try container.encodeIfPresent(networkSettingsOverride, forKey: .networkSettingsOverride)
+        try container.encodeIfPresent(overridesNetworkSettings, forKey: .overridesNetworkSettings)
     }
 
     func renamedGroupName(_ name: String) -> String {

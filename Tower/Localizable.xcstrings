@@ -1,6 +1,288 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "仅 Surge 测试版可用": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متاح فقط لإصدار Surge التجريبي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für Surge-Betaversionen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surge beta only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para la beta de Surge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bêta de Surge uniquement"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya untuk Surge beta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surge ベータ版のみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surge 베타 전용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente para o Surge beta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только для бета-версии Surge"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ได้เฉพาะ Surge เบต้า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca Surge beta"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ dành cho Surge beta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅 Surge 测试版可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅 Surge 測試版可用"
+          }
+        }
+      }
+    },
+    "其他策略组": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعات أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Gruppen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Groups"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros grupos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres groupes"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup lainnya"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他のポリシーグループ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타 정책 그룹"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros grupos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие группы"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กลุ่มอื่น ๆ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer gruplar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm khác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他策略组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他策略組"
+          }
+        }
+      }
+    },
+    "来自导入的配置。已经引用当前组的组不会列出，避免循环引用。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من الملف الشخصي المستورد. لا تظهر المجموعات التي تستخدم هذه المجموعة بالفعل، لتجنب مرجع دائري."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem importierten Profil. Gruppen, die diese Gruppe bereits verwenden, werden nicht angezeigt, um einen Zirkelbezug zu vermeiden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the imported profile. Groups that already use this group are not listed, to avoid a reference loop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Del perfil importado. Los grupos que ya usan este grupo no aparecen, para evitar una referencia circular."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issus du profil importé. Les groupes qui utilisent déjà ce groupe ne sont pas listés, pour éviter une référence circulaire."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari profil yang diimpor. Grup yang sudah menggunakan grup ini tidak ditampilkan untuk menghindari referensi melingkar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インポートした設定のグループです。このグループをすでに参照しているグループは、循環参照を避けるため表示されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져온 구성의 그룹입니다. 순환 참조를 피하기 위해 이미 이 그룹을 참조하는 그룹은 표시되지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do perfil importado. Grupos que já usam este grupo não aparecem, para evitar uma referência circular."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из импортированного профиля. Группы, которые уже используют эту группу, не показаны, чтобы избежать циклической ссылки."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มาจากโปรไฟล์ที่นำเข้า กลุ่มที่อ้างอิงกลุ่มนี้อยู่แล้วจะไม่แสดง เพื่อหลีกเลี่ยงการอ้างอิงวนซ้ำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçe aktarılan profilden. Döngüsel başvuruyu önlemek için bu grubu zaten kullanan gruplar listelenmez."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ cấu hình đã nhập. Các nhóm đã dùng nhóm này sẽ không được liệt kê để tránh tham chiếu vòng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自导入的配置。已经引用当前组的组不会列出，避免循环引用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自匯入的設定。已經引用目前群組的群組不會列出，避免循環引用。"
+          }
+        }
+      }
+    },
     "正在加载备份…": {
       "localizations": {
         "ar": {
@@ -91,6 +373,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入備份…"
+          }
+        }
+      }
+    },
+    "这些节点只有 Surge 测试版能用。一键导入或复制订阅时，Surge 测试版会拿到它们，正式版 Surge 拿到的配置里没有节点；分享配置文件和复制配置文本暂不可用。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تعمل هذه العقد إلا في إصدار Surge التجريبي. عند الاستيراد بنقرة واحدة أو نسخ الاشتراك، يحصل إصدار Surge التجريبي عليها، بينما لا يحتوي الإعداد الذي يحصل عليه الإصدار الرسمي على أي عقد؛ مشاركة ملف الإعداد ونسخ نصه غير متاحين حاليًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Knoten funktionieren nur in Surge-Betaversionen. Beim Import mit einem Tippen oder beim Kopieren des Abonnements erhält eine Surge-Beta sie; die reguläre Surge-Version erhält eine Konfiguration ohne Knoten. Konfigurationsdatei teilen und Konfigurationstext kopieren sind vorerst nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only Surge betas can use these nodes. With one-tap import or a copied subscription, a Surge beta gets them; the App Store Surge gets a profile with no nodes. Sharing the profile file and copying its text are unavailable for now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo las versiones beta de Surge pueden usar estos nodos. Con la importación con un toque o la suscripción copiada, la beta de Surge los recibe; la versión oficial de Surge recibe una configuración sin nodos. Compartir el archivo y copiar el texto de la configuración no están disponibles por ahora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les versions bêta de Surge peuvent utiliser ces nœuds. Avec l’import en un geste ou l’abonnement copié, une bêta de Surge les reçoit ; la version officielle de Surge reçoit une configuration sans nœud. Le partage du fichier et la copie du texte de configuration sont indisponibles pour l’instant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya Surge beta yang dapat memakai node ini. Dengan impor sekali ketuk atau langganan yang disalin, Surge beta mendapatkannya; Surge versi resmi mendapatkan konfigurasi tanpa node. Berbagi file konfigurasi dan menyalin teks konfigurasi untuk sementara tidak tersedia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのノードは Surge ベータ版でのみ使えます。ワンタップ読み込みまたはサブスクリプションのコピーでは Surge ベータ版がこれらを受け取り、正式版の Surge が受け取る構成にはノードが含まれません。構成ファイルの共有と構成テキストのコピーは現在利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드는 Surge 베타에서만 사용할 수 있습니다. 원탭 가져오기나 구독 복사 시 Surge 베타는 이 노드를 받고, 정식 Surge가 받는 구성에는 노드가 없습니다. 구성 파일 공유와 구성 텍스트 복사는 현재 사용할 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente versões beta do Surge podem usar estes nós. Com a importação com um toque ou a assinatura copiada, o Surge beta os recebe; o Surge oficial recebe uma configuração sem nós. Compartilhar o arquivo e copiar o texto da configuração não estão disponíveis por enquanto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эти узлы работают только в бета-версиях Surge. При импорте одним касанием или через скопированную подписку бета-версия Surge получит их, а официальная версия Surge получит конфигурацию без узлов. Отправка файла конфигурации и копирование её текста пока недоступны."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนดเหล่านี้ใช้ได้เฉพาะ Surge เบต้า เมื่อนำเข้าด้วยการแตะครั้งเดียวหรือคัดลอกการสมัครรับ Surge เบต้าจะได้รับโหนดเหล่านี้ ส่วน Surge รุ่นทางการจะได้การกำหนดค่าที่ไม่มีโหนด การแชร์ไฟล์และการคัดลอกข้อความการกำหนดค่ายังใช้ไม่ได้ในขณะนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu düğümleri yalnızca Surge beta sürümleri kullanabilir. Tek dokunuşla içe aktarma veya kopyalanan abonelikle Surge beta bunları alır; resmi Surge düğüm içermeyen bir yapılandırma alır. Yapılandırma dosyasını paylaşma ve metnini kopyalama şimdilik kullanılamaz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ Surge beta mới dùng được các nút này. Khi nhập bằng một chạm hoặc sao chép gói đăng ký, Surge beta sẽ nhận được chúng; bản Surge chính thức nhận cấu hình không có nút nào. Tạm thời không thể chia sẻ tệp cấu hình và sao chép văn bản cấu hình."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些节点只有 Surge 测试版能用。一键导入或复制订阅时，Surge 测试版会拿到它们，正式版 Surge 拿到的配置里没有节点；分享配置文件和复制配置文本暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這些節點只有 Surge 測試版能用。一鍵匯入或複製訂閱時，Surge 測試版會拿到它們，正式版 Surge 拿到的設定裡沒有節點；分享設定檔和複製設定文字暫不可用。"
           }
         }
       }
@@ -32859,6 +33235,100 @@
         }
       }
     },
+    "Pharos Pro 目前只公开了安装模块的 URL Scheme，没有完整配置的一键导入。点击下方按钮会打开系统文件分享，可直接选 Pharos Pro，或存到“文件”后在 Pharos Pro 的配置页导入；也可以在“局域网共享”中复制订阅链接。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعلن Pharos Pro حتى الآن إلا عن URL Scheme لتثبيت الوحدات، ولا يوجد استيراد بنقرة واحدة للتكوين الكامل. يفتح الزر أدناه مشاركة الملفات في النظام: اختر Pharos Pro مباشرةً، أو احفظ الملف في «الملفات» ثم استورده من صفحة التكوينات في Pharos Pro؛ ويمكنك أيضًا نسخ رابط الاشتراك من «المشاركة عبر الشبكة المحلية»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro veröffentlicht bisher nur ein URL-Schema zum Installieren von Modulen, keinen Ein-Tipp-Import vollständiger Konfigurationen. Die Schaltfläche unten öffnet das Teilen-Menü: Wähle direkt Pharos Pro oder sichere die Datei in „Dateien“ und importiere sie auf der Konfigurationsseite von Pharos Pro. Du kannst auch unter „Lokale Netzwerkfreigabe“ einen Abo-Link kopieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro only publishes a URL scheme for installing modules, not a one-tap import for full configurations. The button below opens the system share sheet: pick Pharos Pro directly, or save to Files and import it on Pharos Pro's configuration page. You can also copy a subscription link from Local Network Sharing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro solo publica un URL Scheme para instalar módulos, no una importación con un toque de configuraciones completas. El botón de abajo abre la hoja para compartir del sistema: elige Pharos Pro directamente o guarda el archivo en Archivos e impórtalo en la página de configuraciones de Pharos Pro. También puedes copiar un enlace de suscripción desde «Uso compartido en la red local»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro ne publie qu'un URL Scheme pour installer des modules, pas d'import en un geste des configurations complètes. Le bouton ci-dessous ouvre la feuille de partage du système : choisissez directement Pharos Pro, ou enregistrez le fichier dans Fichiers puis importez-le depuis la page des configurations de Pharos Pro. Vous pouvez aussi copier un lien d'abonnement depuis « Partage sur le réseau local »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro baru memublikasikan URL Scheme untuk memasang modul, belum ada impor sekali ketuk untuk konfigurasi lengkap. Tombol di bawah membuka lembar berbagi sistem: pilih Pharos Pro langsung, atau simpan ke File lalu impor di halaman konfigurasi Pharos Pro. Anda juga bisa menyalin tautan langganan dari \"Berbagi jaringan lokal\"."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro が公開している URL Scheme はモジュールのインストール用だけで、完全な構成のワンタップ読み込みはありません。下のボタンでシステムの共有シートが開きます。Pharos Pro を直接選ぶか、「ファイル」に保存して Pharos Pro の構成ページから読み込んでください。「ローカルネットワーク共有」で購読リンクをコピーすることもできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro는 모듈 설치용 URL Scheme만 공개했으며 전체 구성을 한 번에 가져오는 기능은 없습니다. 아래 버튼을 누르면 시스템 공유 시트가 열립니다. Pharos Pro를 바로 선택하거나 '파일'에 저장한 뒤 Pharos Pro의 구성 페이지에서 가져오세요. '로컬 네트워크 공유'에서 구독 링크를 복사할 수도 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pharos Pro só publica um URL Scheme para instalar módulos, não uma importação com um toque de configurações completas. O botão abaixo abre a planilha de compartilhamento do sistema: escolha o Pharos Pro diretamente ou salve em Arquivos e importe na página de configurações do Pharos Pro. Você também pode copiar um link de assinatura em \"Compartilhamento na rede local\"."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro публикует URL Scheme только для установки модулей, импорта полной конфигурации в одно касание нет. Кнопка ниже открывает системное меню «Поделиться»: выберите Pharos Pro напрямую или сохраните файл в «Файлы» и импортируйте его на странице конфигураций Pharos Pro. Также можно скопировать ссылку подписки в разделе «Общий доступ в локальной сети»."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro เผยแพร่ URL Scheme สำหรับติดตั้งโมดูลเท่านั้น ยังไม่มีการนำเข้าการกำหนดค่าแบบเต็มด้วยการแตะครั้งเดียว ปุ่มด้านล่างจะเปิดแผ่นแชร์ของระบบ: เลือก Pharos Pro ได้โดยตรง หรือบันทึกลงในแอปไฟล์แล้วนำเข้าที่หน้าการกำหนดค่าของ Pharos Pro และยังคัดลอกลิงก์การสมัครรับจาก \"การแชร์ผ่านเครือข่ายภายใน\" ได้ด้วย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro yalnızca modül yüklemek için bir URL Scheme yayımlıyor; tam yapılandırmayı tek dokunuşla içe aktarma yok. Aşağıdaki düğme sistem paylaşım sayfasını açar: Doğrudan Pharos Pro'yu seçin veya dosyayı Dosyalar'a kaydedip Pharos Pro'nun yapılandırma sayfasından içe aktarın. \"Yerel ağ paylaşımı\"ndan abonelik bağlantısı da kopyalayabilirsiniz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro mới chỉ công bố URL Scheme để cài mô-đun, chưa có nhập cấu hình đầy đủ bằng một chạm. Nút bên dưới mở bảng chia sẻ của hệ thống: chọn trực tiếp Pharos Pro, hoặc lưu vào Tệp rồi nhập ở trang cấu hình của Pharos Pro. Bạn cũng có thể sao chép liên kết đăng ký trong \"Chia sẻ mạng cục bộ\"."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro 目前只公开了安装模块的 URL Scheme，没有完整配置的一键导入。点击下方按钮会打开系统文件分享，可直接选 Pharos Pro，或存到“文件”后在 Pharos Pro 的配置页导入；也可以在“局域网共享”中复制订阅链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pharos Pro 目前只公開了安裝模組的 URL Scheme，沒有完整設定的一鍵匯入。點擊下方按鈕會打開系統檔案分享，可直接選 Pharos Pro，或存到「檔案」後在 Pharos Pro 的設定頁匯入；也可以在「區域網路共享」中複製訂閱連結。"
+          }
+        }
+      }
+    },
     "导出使用": {
       "localizations": {
         "ar": {
@@ -37750,6 +38220,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "已跳過"
+          }
+        }
+      }
+    },
+    "已跳过 %lld 条进程规则（PROCESS-NAME 等）：%@ 不支持按进程分流。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تخطي %1$lld من قواعد العمليات (PROCESS-NAME وما شابه): لا يدعم %2$@ التوجيه حسب العملية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Prozessregeln (PROCESS-NAME u. Ä.) wurden übersprungen: %2$@ unterstützt kein Routing nach Prozess."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped %1$lld process rules (PROCESS-NAME and similar): %2$@ does not support routing by process."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se omitieron %1$lld reglas de proceso (PROCESS-NAME y similares): %2$@ no admite el enrutamiento por proceso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld règles de processus (PROCESS-NAME, etc.) ont été ignorées : %2$@ ne prend pas en charge le routage par processus."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld aturan proses (PROCESS-NAME dan sejenisnya) dilewati: %2$@ tidak mendukung perutean berdasarkan proses."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロセスルール（PROCESS-NAME など）%1$lld 件をスキップしました。%2$@ はプロセス単位の振り分けに対応していません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로세스 규칙(PROCESS-NAME 등) %1$lld개를 건너뛰었습니다. %2$@은(는) 프로세스별 라우팅을 지원하지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld regras de processo (PROCESS-NAME e similares) foram ignoradas: o %2$@ não oferece roteamento por processo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено правил процессов (PROCESS-NAME и др.): %1$lld. %2$@ не поддерживает маршрутизацию по процессам."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้ามกฎโปรเซส (PROCESS-NAME ฯลฯ) %1$lld รายการ: %2$@ ไม่รองรับการแยกเส้นทางตามโปรเซส"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld işlem kuralı (PROCESS-NAME vb.) atlandı: %2$@ işleme göre yönlendirmeyi desteklemiyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bỏ qua %1$lld quy tắc tiến trình (PROCESS-NAME, v.v.): %2$@ không hỗ trợ định tuyến theo tiến trình."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过 %1$lld 条进程规则（PROCESS-NAME 等）：%2$@ 不支持按进程分流。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已略過 %1$lld 條程序規則（PROCESS-NAME 等）：%2$@ 不支援依程序分流。"
           }
         }
       }
@@ -111426,6 +111990,1604 @@
           "stringUnit": {
             "state": "translated",
             "value": "改为按关键词筛选"
+          }
+        }
+      }
+    },
+    "自动补全 Emoji": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动补全 Emoji"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Fill Emoji"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動補全 Emoji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "絵文字を自動で付ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모지 자동 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir emojis automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter les emojis automatiquement"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emoji automatisch ergänzen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar emojis automaticamente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлять эмодзи автоматически"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة الرموز التعبيرية تلقائيًا"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emojileri otomatik ekle"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan Emoji Otomatis"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เติมอีโมจิอัตโนมัติ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động thêm biểu tượng cảm xúc"
+          }
+        }
+      }
+    },
+    "不再自动补全 Emoji": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再自动补全 Emoji"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Auto-Filling Emoji"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再自動補全 Emoji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "絵文字の自動追加をやめる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모지 자동 추가 끄기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No añadir emojis automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus ajouter les emojis"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emoji nicht mehr ergänzen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar de adicionar emojis"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не добавлять эмодзи автоматически"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف الإضافة التلقائية للرموز التعبيرية"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik emoji eklemeyi durdur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hentikan Emoji Otomatis"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หยุดเติมอีโมจิอัตโนมัติ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngừng tự động thêm biểu tượng cảm xúc"
+          }
+        }
+      }
+    },
+    "%lld 个节点跳过证书校验，只有一键导入会保留到 Anywhere；复制配置文本或存储文件时不包含这些节点。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتخطى %lld عقدة التحقق من الشهادة، ولا يحتفظ بها في Anywhere إلا الاستيراد بنقرة واحدة؛ لا تتضمنها نسخ نص الإعدادات أو الحفظ في ملف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Knoten überspringen die Zertifikatsprüfung. Nur der Import mit einem Tippen übernimmt sie in Anywhere; beim Kopieren des Konfigurationstexts oder Speichern als Datei fehlen sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodes skip certificate verification. Only one-tap import keeps them in Anywhere; copying the configuration text or saving a file leaves them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos omiten la verificación del certificado. Solo la importación con un toque los conserva en Anywhere; al copiar el texto de la configuración o guardar un archivo no se incluyen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds ignorent la vérification du certificat. Seule l’importation en un geste les conserve dans Anywhere ; copier le texte de la configuration ou enregistrer un fichier les omet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node melewati verifikasi sertifikat. Hanya impor sekali ketuk yang mempertahankannya di Anywhere; menyalin teks konfigurasi atau menyimpan file tidak menyertakannya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個のノードは証明書検証をスキップします。Anywhere に保持されるのはワンタップ読み込みのときだけで、設定テキストのコピーやファイル保存には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개 노드가 인증서 검증을 건너뜁니다. 원탭 가져오기에서만 Anywhere에 유지되며, 구성 텍스트 복사나 파일 저장에는 포함되지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós ignoram a verificação do certificado. Só a importação com um toque os mantém no Anywhere; copiar o texto da configuração ou salvar um arquivo não os inclui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld узл. пропускают проверку сертификата. Сохранить их в Anywhere можно только импортом в одно касание; при копировании текста конфигурации или сохранении в файл они не включаются."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld โหนดข้ามการตรวจสอบใบรับรอง มีเพียงการนำเข้าแบบแตะครั้งเดียวที่คงโหนดเหล่านี้ไว้ใน Anywhere การคัดลอกข้อความการกำหนดค่าหรือบันทึกเป็นไฟล์จะไม่รวมโหนดเหล่านี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld düğüm sertifika doğrulamasını atlıyor. Bunları Anywhere'de yalnızca tek dokunuşla içe aktarma korur; yapılandırma metnini kopyalamak veya dosyaya kaydetmek bunları içermez."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút bỏ qua xác minh chứng chỉ. Chỉ nhập bằng một chạm mới giữ chúng trong Anywhere; sao chép văn bản cấu hình hoặc lưu tệp sẽ không bao gồm các nút này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个节点跳过证书校验，只有一键导入会保留到 Anywhere；复制配置文本或存储文件时不包含这些节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個節點略過憑證驗證，只有一鍵匯入會保留到 Anywhere；複製設定文字或儲存檔案時不包含這些節點。"
+          }
+        }
+      }
+    },
+    "%lld 个 VLESS Encryption / XHTTP 节点需要 Surge iOS TestFlight 4026 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد VLESS Encryption / XHTTP إلى Surge iOS TestFlight 4026 أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP-Knoten benötigen Surge iOS TestFlight 4026 oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP nodes need Surge iOS TestFlight 4026 or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos VLESS Encryption / XHTTP requieren Surge iOS TestFlight 4026 o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds VLESS Encryption / XHTTP nécessitent Surge iOS TestFlight 4026 ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node VLESS Encryption / XHTTP memerlukan Surge iOS TestFlight 4026 atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の VLESS Encryption / XHTTP ノードには Surge iOS TestFlight 4026 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VLESS Encryption / XHTTP 노드 %lld개는 Surge iOS TestFlight 4026 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós VLESS Encryption / XHTTP exigem o Surge iOS TestFlight 4026 ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов VLESS Encryption / XHTTP нужен Surge iOS TestFlight 4026 или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด VLESS Encryption / XHTTP %lld รายการต้องใช้ Surge iOS TestFlight 4026 ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP düğümü Surge iOS TestFlight 4026 veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút VLESS Encryption / XHTTP cần Surge iOS TestFlight 4026 trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 VLESS Encryption / XHTTP 节点需要 Surge iOS TestFlight 4026 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 VLESS Encryption / XHTTP 節點需要 Surge iOS TestFlight 4026 及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个 VLESS 节点需要 Surge iOS TestFlight 4024 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد VLESS إلى Surge iOS TestFlight 4024 أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS-Knoten benötigen Surge iOS TestFlight 4024 oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS nodes need Surge iOS TestFlight 4024 or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos VLESS requieren Surge iOS TestFlight 4024 o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds VLESS nécessitent Surge iOS TestFlight 4024 ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node VLESS memerlukan Surge iOS TestFlight 4024 atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の VLESS ノードには Surge iOS TestFlight 4024 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VLESS 노드 %lld개는 Surge iOS TestFlight 4024 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós VLESS exigem o Surge iOS TestFlight 4024 ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов VLESS нужен Surge iOS TestFlight 4024 или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด VLESS %lld รายการต้องใช้ Surge iOS TestFlight 4024 ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS düğümü Surge iOS TestFlight 4024 veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút VLESS cần Surge iOS TestFlight 4024 trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 VLESS 节点需要 Surge iOS TestFlight 4024 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 VLESS 節點需要 Surge iOS TestFlight 4024 及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个 VLESS Encryption / XHTTP 节点需要 Surge Mac 6.12.0 Beta（12840）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد VLESS Encryption / XHTTP إلى Surge Mac 6.12.0 Beta (12840) أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP-Knoten benötigen Surge Mac 6.12.0 Beta (12840) oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP nodes need Surge Mac 6.12.0 Beta (12840) or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos VLESS Encryption / XHTTP requieren Surge Mac 6.12.0 Beta (12840) o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds VLESS Encryption / XHTTP nécessitent Surge Mac 6.12.0 Beta (12840) ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node VLESS Encryption / XHTTP memerlukan Surge Mac 6.12.0 Beta (12840) atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の VLESS Encryption / XHTTP ノードには Surge Mac 6.12.0 Beta (12840) 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VLESS Encryption / XHTTP 노드 %lld개는 Surge Mac 6.12.0 Beta (12840) 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós VLESS Encryption / XHTTP exigem o Surge Mac 6.12.0 Beta (12840) ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов VLESS Encryption / XHTTP нужен Surge Mac 6.12.0 Beta (12840) или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด VLESS Encryption / XHTTP %lld รายการต้องใช้ Surge Mac 6.12.0 Beta (12840) ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS Encryption / XHTTP düğümü Surge Mac 6.12.0 Beta (12840) veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút VLESS Encryption / XHTTP cần Surge Mac 6.12.0 Beta (12840) trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 VLESS Encryption / XHTTP 节点需要 Surge Mac 6.12.0 Beta（12840）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 VLESS Encryption / XHTTP 節點需要 Surge Mac 6.12.0 Beta（12840）及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个 VLESS 节点需要 Surge Mac 6.12.0 Beta（12820）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد VLESS إلى Surge Mac 6.12.0 Beta (12820) أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS-Knoten benötigen Surge Mac 6.12.0 Beta (12820) oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS nodes need Surge Mac 6.12.0 Beta (12820) or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos VLESS requieren Surge Mac 6.12.0 Beta (12820) o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds VLESS nécessitent Surge Mac 6.12.0 Beta (12820) ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node VLESS memerlukan Surge Mac 6.12.0 Beta (12820) atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の VLESS ノードには Surge Mac 6.12.0 Beta (12820) 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VLESS 노드 %lld개는 Surge Mac 6.12.0 Beta (12820) 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós VLESS exigem o Surge Mac 6.12.0 Beta (12820) ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов VLESS нужен Surge Mac 6.12.0 Beta (12820) или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด VLESS %lld รายการต้องใช้ Surge Mac 6.12.0 Beta (12820) ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VLESS düğümü Surge Mac 6.12.0 Beta (12820) veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút VLESS cần Surge Mac 6.12.0 Beta (12820) trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 VLESS 节点需要 Surge Mac 6.12.0 Beta（12820）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 VLESS 節點需要 Surge Mac 6.12.0 Beta（12820）及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "客户端随机数认证密钥必须是偶数位的十六进制": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب أن يكون مفتاح مصادقة client random بالنظام الست عشري وبعدد زوجي من الخانات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Client-Random-Authentifizierungsschlüssel muss hexadezimal mit einer geraden Anzahl Stellen sein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The client random auth key must be hexadecimal with an even number of digits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de autenticación de client random debe ser hexadecimal con un número par de dígitos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé d’authentification client random doit être en hexadécimal avec un nombre pair de chiffres"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci autentikasi client random harus heksadesimal dengan jumlah digit genap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クライアントランダム認証キーは偶数桁の 16 進数である必要があります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 랜덤 인증 키는 짝수 자리의 16진수여야 합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave de autenticação client random deve ser hexadecimal com um número par de dígitos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ аутентификации client random должен быть шестнадцатеричным с чётным числом цифр"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์ยืนยันตัวตน client random ต้องเป็นเลขฐานสิบหกที่มีจำนวนหลักเป็นเลขคู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstemci rastgele kimlik doğrulama anahtarı çift sayıda basamaklı onaltılık olmalıdır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa xác thực client random phải là số thập lục phân có số chữ số chẵn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "客户端随机数认证密钥必须是偶数位的十六进制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端隨機數認證金鑰必須是偶數位的十六進位"
+          }
+        }
+      }
+    },
+    "使用客户端随机数认证密钥时，服务器是 IP 地址就必须填写 SNI": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند استخدام مفتاح مصادقة client random، يجب تعيين SNI إذا كان الخادم عنوان IP"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Client-Random-Authentifizierungsschlüssel braucht ein Server mit IP-Adresse eine SNI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a client random auth key, an IP address server needs an SNI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con una clave de autenticación de client random, un servidor con dirección IP necesita un SNI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec une clé d’authentification client random, un serveur désigné par une adresse IP nécessite un SNI"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dengan kunci autentikasi client random, server berupa alamat IP memerlukan SNI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クライアントランダム認証キーを使う場合、サーバーが IP アドレスなら SNI を入力する必要があります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 랜덤 인증 키를 사용할 때 서버가 IP 주소이면 SNI를 입력해야 합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com uma chave de autenticação client random, um servidor com endereço IP precisa de um SNI"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При использовании ключа аутентификации client random для сервера с IP-адресом нужно указать SNI"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อใช้คีย์ยืนยันตัวตน client random หากเซิร์ฟเวอร์เป็นที่อยู่ IP ต้องกรอก SNI"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstemci rastgele kimlik doğrulama anahtarı kullanılırken sunucu bir IP adresiyse SNI girilmelidir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi dùng khóa xác thực client random, máy chủ là địa chỉ IP thì phải điền SNI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用客户端随机数认证密钥时，服务器是 IP 地址就必须填写 SNI"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用用戶端隨機數認證金鑰時，伺服器是 IP 位址就必須填寫 SNI"
+          }
+        }
+      }
+    },
+    "客户端随机数认证密钥（可选）": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح مصادقة client random (اختياري)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client-Random-Authentifizierungsschlüssel (optional)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Random Auth Key (Optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de autenticación client random (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé d’authentification client random (facultatif)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci autentikasi client random (opsional)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クライアントランダム認証キー（任意）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 랜덤 인증 키(선택)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave de autenticação client random (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ аутентификации client random (необязательно)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์ยืนยันตัวตน client random (ไม่บังคับ)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstemci rastgele kimlik doğrulama anahtarı (isteğe bağlı)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa xác thực client random (tùy chọn)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "客户端随机数认证密钥（可选）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端隨機數認證金鑰（選填）"
+          }
+        }
+      }
+    },
+    "只在服务器的 rules.toml 设置了 client_random_auth_key 时填写。目前只有 Surge 测试版支持，其他客户端会跳过此节点。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "املأ هذا الحقل فقط إذا كان ملف rules.toml على الخادم يحدد client_random_auth_key. حاليًا لا تدعمه إلا الإصدارات التجريبية من Surge، وتتخطى العملاء الأخرى هذه العقدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ausfüllen, wenn die rules.toml des Servers client_random_auth_key festlegt. Derzeit unterstützen das nur Surge-Betas; andere Clients überspringen diesen Knoten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill this in only if the server's rules.toml sets client_random_auth_key. Only Surge betas support it for now; other clients skip this node."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rellénalo solo si el rules.toml del servidor define client_random_auth_key. Por ahora solo lo admiten las betas de Surge; otros clientes omiten este nodo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À renseigner uniquement si le rules.toml du serveur définit client_random_auth_key. Pour l’instant, seules les bêtas de Surge le prennent en charge ; les autres clients ignorent ce nœud."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isi hanya jika rules.toml server mengatur client_random_auth_key. Saat ini hanya versi beta Surge yang mendukungnya; klien lain melewati node ini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーの rules.toml に client_random_auth_key が設定されている場合のみ入力してください。現在対応しているのは Surge のベータ版だけで、他のクライアントではこのノードはスキップされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버의 rules.toml에 client_random_auth_key가 설정된 경우에만 입력하세요. 현재는 Surge 베타만 지원하며, 다른 클라이언트에서는 이 노드를 건너뜁니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preencha apenas se o rules.toml do servidor definir client_random_auth_key. Por enquanto só as versões beta do Surge oferecem suporte; outros clientes ignoram este nó."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполняйте, только если в rules.toml сервера задан client_random_auth_key. Пока это поддерживают только бета-версии Surge; другие клиенты пропускают этот узел."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กรอกเฉพาะเมื่อ rules.toml ของเซิร์ฟเวอร์ตั้งค่า client_random_auth_key ไว้ ขณะนี้รองรับเฉพาะ Surge รุ่นทดสอบ ไคลเอนต์อื่นจะข้ามโหนดนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca sunucunun rules.toml dosyasında client_random_auth_key ayarlıysa doldurun. Şimdilik yalnızca Surge beta sürümleri destekliyor; diğer istemciler bu düğümü atlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ điền khi rules.toml của máy chủ có đặt client_random_auth_key. Hiện chỉ các bản beta của Surge hỗ trợ; các ứng dụng khách khác sẽ bỏ qua nút này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只在服务器的 rules.toml 设置了 client_random_auth_key 时填写。目前只有 Surge 测试版支持，其他客户端会跳过此节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只在伺服器的 rules.toml 設定了 client_random_auth_key 時填寫。目前只有 Surge 測試版支援，其他用戶端會略過此節點。"
+          }
+        }
+      }
+    },
+    "%lld 个带客户端随机数认证密钥的 TrustTunnel 节点需要 Surge iOS TestFlight 4024 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد TrustTunnel ذات مفتاح مصادقة client random إلى Surge iOS TestFlight 4024 أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld TrustTunnel-Knoten mit Client-Random-Authentifizierungsschlüssel benötigen Surge iOS TestFlight 4024 oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld TrustTunnel nodes with a client random auth key need Surge iOS TestFlight 4024 or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos TrustTunnel con clave de autenticación client random requieren Surge iOS TestFlight 4024 o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds TrustTunnel avec clé d’authentification client random nécessitent Surge iOS TestFlight 4024 ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node TrustTunnel dengan kunci autentikasi client random memerlukan Surge iOS TestFlight 4024 atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個のクライアントランダム認証キー付き TrustTunnel ノードには Surge iOS TestFlight 4024 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 랜덤 인증 키가 있는 TrustTunnel 노드 %lld개는 Surge iOS TestFlight 4024 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós TrustTunnel com chave de autenticação client random exigem o Surge iOS TestFlight 4024 ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов TrustTunnel с ключом аутентификации client random нужен Surge iOS TestFlight 4024 или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด TrustTunnel ที่มีคีย์ยืนยันตัวตน client random %lld รายการต้องใช้ Surge iOS TestFlight 4024 ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld istemci rastgele kimlik doğrulama anahtarlı TrustTunnel düğümü Surge iOS TestFlight 4024 veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút TrustTunnel có khóa xác thực client random cần Surge iOS TestFlight 4024 trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个带客户端随机数认证密钥的 TrustTunnel 节点需要 Surge iOS TestFlight 4024 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個帶用戶端隨機數認證金鑰的 TrustTunnel 節點需要 Surge iOS TestFlight 4024 及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个带客户端随机数认证密钥的 TrustTunnel 节点需要 Surge Mac 6.12.0 Beta（12820）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد TrustTunnel ذات مفتاح مصادقة client random إلى Surge Mac 6.12.0 Beta (12820) أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld TrustTunnel-Knoten mit Client-Random-Authentifizierungsschlüssel benötigen Surge Mac 6.12.0 Beta (12820) oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld TrustTunnel nodes with a client random auth key need Surge Mac 6.12.0 Beta (12820) or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos TrustTunnel con clave de autenticación client random requieren Surge Mac 6.12.0 Beta (12820) o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds TrustTunnel avec clé d’authentification client random nécessitent Surge Mac 6.12.0 Beta (12820) ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node TrustTunnel dengan kunci autentikasi client random memerlukan Surge Mac 6.12.0 Beta (12820) atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個のクライアントランダム認証キー付き TrustTunnel ノードには Surge Mac 6.12.0 Beta (12820) 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 랜덤 인증 키가 있는 TrustTunnel 노드 %lld개는 Surge Mac 6.12.0 Beta (12820) 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós TrustTunnel com chave de autenticação client random exigem o Surge Mac 6.12.0 Beta (12820) ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов TrustTunnel с ключом аутентификации client random нужен Surge Mac 6.12.0 Beta (12820) или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด TrustTunnel ที่มีคีย์ยืนยันตัวตน client random %lld รายการต้องใช้ Surge Mac 6.12.0 Beta (12820) ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld istemci rastgele kimlik doğrulama anahtarlı TrustTunnel düğümü Surge Mac 6.12.0 Beta (12820) veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút TrustTunnel có khóa xác thực client random cần Surge Mac 6.12.0 Beta (12820) trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个带客户端随机数认证密钥的 TrustTunnel 节点需要 Surge Mac 6.12.0 Beta（12820）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個帶用戶端隨機數認證金鑰的 TrustTunnel 節點需要 Surge Mac 6.12.0 Beta（12820）及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个 HTTPUpgrade 节点需要 Surge Mac 6.12.0 Beta（12860）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد HTTPUpgrade إلى Surge Mac 6.12.0 Beta (12860) أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade-Knoten benötigen Surge Mac 6.12.0 Beta (12860) oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade nodes need Surge Mac 6.12.0 Beta (12860) or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos HTTPUpgrade requieren Surge Mac 6.12.0 Beta (12860) o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds HTTPUpgrade nécessitent Surge Mac 6.12.0 Beta (12860) ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node HTTPUpgrade memerlukan Surge Mac 6.12.0 Beta (12860) atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の HTTPUpgrade ノードには Surge Mac 6.12.0 Beta (12860) 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTPUpgrade 노드 %lld개는 Surge Mac 6.12.0 Beta (12860) 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós HTTPUpgrade exigem o Surge Mac 6.12.0 Beta (12860) ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов HTTPUpgrade нужен Surge Mac 6.12.0 Beta (12860) или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด HTTPUpgrade %lld รายการต้องใช้ Surge Mac 6.12.0 Beta (12860) ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade düğümü Surge Mac 6.12.0 Beta (12860) veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút HTTPUpgrade cần Surge Mac 6.12.0 Beta (12860) trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 HTTPUpgrade 节点需要 Surge Mac 6.12.0 Beta（12860）及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 HTTPUpgrade 節點需要 Surge Mac 6.12.0 Beta（12860）及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "%lld 个 HTTPUpgrade 节点需要 Surge iOS TestFlight 4027 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج %lld من عقد HTTPUpgrade إلى Surge iOS TestFlight 4027 أو أحدث: يضيفها الاستيراد بنقرة واحدة واشتراك الشبكة المحلية تلقائيًا. لا تُحتسب ضمن عدد العقد المتوافقة، ولا تتضمنها الملفات المصدَّرة والإعدادات المنسوخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade-Knoten benötigen Surge iOS TestFlight 4027 oder neuer: Import mit einem Tippen und LAN-Abonnement fügen sie automatisch hinzu. Sie sind nicht in der Zahl kompatibler Knoten enthalten, und exportierte Dateien sowie kopierte Konfigurationen enthalten sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade nodes need Surge iOS TestFlight 4027 or later: one-tap import and the LAN subscription add them automatically. They are not in the compatible node count, and exported files and copied profiles leave them out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodos HTTPUpgrade requieren Surge iOS TestFlight 4027 o posterior: la importación con un toque y la suscripción LAN los añaden automáticamente. No se incluyen en el recuento de nodos compatibles, y los archivos exportados y las configuraciones copiadas no los contienen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nœuds HTTPUpgrade nécessitent Surge iOS TestFlight 4027 ou ultérieur : l’import en un geste et l’abonnement réseau local les ajoutent automatiquement. Ils ne sont pas comptés parmi les nœuds compatibles, et les fichiers exportés et configurations copiées ne les contiennent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld node HTTPUpgrade memerlukan Surge iOS TestFlight 4027 atau lebih baru: impor sekali ketuk dan langganan LAN menambahkannya secara otomatis. Node ini tidak dihitung sebagai node kompatibel, dan tidak ada di file ekspor maupun konfigurasi yang disalin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の HTTPUpgrade ノードには Surge iOS TestFlight 4027 以降が必要です。ワンタップ読み込みまたは LAN サブスクリプションでは自動的に追加されますが、互換ノード数には含まれず、書き出したファイルやコピーした構成には含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTPUpgrade 노드 %lld개는 Surge iOS TestFlight 4027 이상이 필요합니다. 원탭 가져오기나 LAN 구독에서는 자동으로 추가되지만 호환 노드 수에는 포함되지 않으며, 내보낸 파일과 복사한 구성에는 들어가지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nós HTTPUpgrade exigem o Surge iOS TestFlight 4027 ou posterior: a importação com um toque e a assinatura na rede local os adicionam automaticamente. Eles não entram na contagem de nós compatíveis, e arquivos exportados e configurações copiadas não os incluem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %lld узлов HTTPUpgrade нужен Surge iOS TestFlight 4027 или новее: импорт в одно касание и подписка в локальной сети добавляют их автоматически. Они не входят в число совместимых узлов, а в экспортированных файлах и скопированных конфигурациях их нет."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหนด HTTPUpgrade %lld รายการต้องใช้ Surge iOS TestFlight 4027 ขึ้นไป การนำเข้าด้วยการแตะครั้งเดียวและการสมัครรับข้อมูลใน LAN จะเพิ่มโหนดเหล่านี้โดยอัตโนมัติ แต่จะไม่นับรวมในจำนวนโหนดที่เข้ากันได้ และไม่มีอยู่ในไฟล์ที่ส่งออกหรือการตั้งค่าที่คัดลอก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld HTTPUpgrade düğümü Surge iOS TestFlight 4027 veya sonrasını gerektirir: tek dokunuşla içe aktarma ve yerel ağ aboneliği bunları otomatik olarak ekler. Uyumlu düğüm sayısına dahil edilmezler; dışa aktarılan dosyalarda ve kopyalanan yapılandırmalarda yer almazlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nút HTTPUpgrade cần Surge iOS TestFlight 4027 trở lên: nhập bằng một chạm và gói đăng ký mạng LAN sẽ tự động thêm chúng. Chúng không được tính vào số nút tương thích, và tệp xuất ra cũng như cấu hình sao chép không chứa chúng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个 HTTPUpgrade 节点需要 Surge iOS TestFlight 4027 及以上：用一键导入或局域网订阅时会自动加入，未计入兼容节点数；导出文件和复制的配置里没有它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個 HTTPUpgrade 節點需要 Surge iOS TestFlight 4027 及以上：使用一鍵匯入或區域網路訂閱時會自動加入，未計入相容節點數；匯出檔案和複製的設定裡沒有它們。"
+          }
+        }
+      }
+    },
+    "服务端支持 X25519MLKEM768": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم يدعم X25519MLKEM768"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server unterstützt X25519MLKEM768"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server supports X25519MLKEM768"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor admite X25519MLKEM768"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur prend en charge X25519MLKEM768"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server mendukung X25519MLKEM768"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーが X25519MLKEM768 に対応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 X25519MLKEM768 지원"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor compatível com X25519MLKEM768"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер поддерживает X25519MLKEM768"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เซิร์ฟเวอร์รองรับ X25519MLKEM768"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu X25519MLKEM768 destekliyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ hỗ trợ X25519MLKEM768"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务端支持 X25519MLKEM768"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器支援 X25519MLKEM768"
+          }
+        }
+      }
+    },
+    "Mihomo 默认不发送 X25519MLKEM768；新版 Xray 服务端报「REALITY authentication failed」时再打开，只写入 Mihomo 系配置。": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يرسل Mihomo المفتاح X25519MLKEM768 افتراضيًا. فعّل هذا الخيار إذا أبلغ خادم Xray حديث عن «REALITY authentication failed». يُكتب فقط في الإعدادات المبنية على Mihomo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo sendet X25519MLKEM768 standardmäßig nicht. Aktiviere dies, wenn ein neuer Xray-Server „REALITY authentication failed“ meldet. Wird nur in Mihomo-basierte Konfigurationen geschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo doesn't send X25519MLKEM768 by default. Turn this on if a newer Xray server reports “REALITY authentication failed”. Only written to Mihomo-based configurations."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo no envía X25519MLKEM768 de forma predeterminada. Actívalo si un servidor Xray reciente indica “REALITY authentication failed”. Solo se escribe en configuraciones basadas en Mihomo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo n’envoie pas X25519MLKEM768 par défaut. Activez cette option si un serveur Xray récent signale « REALITY authentication failed ». Écrit uniquement dans les configurations basées sur Mihomo."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secara default Mihomo tidak mengirim X25519MLKEM768. Aktifkan jika server Xray versi baru melaporkan “REALITY authentication failed”. Hanya ditulis ke konfigurasi berbasis Mihomo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo は既定で X25519MLKEM768 を送信しません。新しい Xray サーバーで「REALITY authentication failed」と表示される場合にオンにしてください。Mihomo 系の設定にのみ書き込まれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo는 기본적으로 X25519MLKEM768을 보내지 않습니다. 최신 Xray 서버에서 “REALITY authentication failed” 오류가 나면 켜세요. Mihomo 계열 구성에만 기록됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por padrão, o Mihomo não envia X25519MLKEM768. Ative se um servidor Xray recente informar “REALITY authentication failed”. Só é gravado em configurações baseadas no Mihomo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию Mihomo не отправляет X25519MLKEM768. Включите, если новый сервер Xray сообщает «REALITY authentication failed». Записывается только в конфигурации на базе Mihomo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โดยค่าเริ่มต้น Mihomo จะไม่ส่ง X25519MLKEM768 ให้เปิดตัวเลือกนี้เมื่อเซิร์ฟเวอร์ Xray รุ่นใหม่แจ้งว่า “REALITY authentication failed” จะเขียนลงในการตั้งค่าที่ใช้ Mihomo เท่านั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo varsayılan olarak X25519MLKEM768 göndermez. Yeni bir Xray sunucusu “REALITY authentication failed” bildirirse bunu açın. Yalnızca Mihomo tabanlı yapılandırmalara yazılır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo mặc định, Mihomo không gửi X25519MLKEM768. Hãy bật khi máy chủ Xray mới báo “REALITY authentication failed”. Chỉ được ghi vào cấu hình dựa trên Mihomo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo 默认不发送 X25519MLKEM768；新版 Xray 服务端报「REALITY authentication failed」时再打开，只写入 Mihomo 系配置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mihomo 預設不傳送 X25519MLKEM768；新版 Xray 伺服器回報「REALITY authentication failed」時再開啟，只寫入 Mihomo 系設定。"
           }
         }
       }

@@ -48,6 +48,13 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
     case singBox = "sing-box"
     case hiddify
     case egern
+    /// Pharos Pro reads Clash.Meta YAML but not every mihomo extension, so it
+    /// gets its own generator instead of the Clash Mi dialect `clash` serves.
+    case pharos
+    /// Base64 list of standard share links (`vmess://`, `vless://`…), the
+    /// subscription body v2rayNG, v2rayN and V2Box read. They cannot parse a
+    /// Clash or sing-box profile: v2rayNG imported zero nodes from one.
+    case v2ray
 
     var id: String { rawValue }
 
@@ -67,7 +74,15 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
         case .singBox: .singBox
         case .hiddify: .hiddify
         case .egern: .egern
+        case .pharos: .pharos
+        case .v2ray: .v2box
         }
+    }
+
+    /// Share-link clients have no rules or groups, so their LAN body is the
+    /// generator's node list, the same as the V2Box export.
+    var generationContentMode: ExportContentMode {
+        self == .v2ray ? .nodesOnly : .fullConfiguration
     }
 
     var displayName: String {
@@ -82,6 +97,8 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
         case .singBox: "Sing-box"
         case .hiddify: "Hiddify"
         case .egern: "Egern"
+        case .pharos: "Pharos Pro"
+        case .v2ray: "V2Box / v2rayNG / v2rayN"
         }
     }
 
@@ -100,6 +117,8 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
         case .singBox: "ClientSingBox"
         case .hiddify: "ClientHiddify"
         case .egern: "ClientEgern"
+        case .pharos: "ClientPharos"
+        case .v2ray: "ClientV2Box"
         }
     }
 
@@ -111,15 +130,24 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
         switch self {
         case .singBox:
             Set(ProxyKind.allCases).subtracting([.unknown, .shadowsocksR])
+        case .surfboard:
+            ConfigurationGenerator.surfboardKinds.filter { ClientTarget.surge.supports($0) }
         default:
             nil
         }
+    }
+
+    /// Surfboard reads the Surge profile but documents fewer proxy options;
+    /// the generator skips and counts what its manual does not list.
+    var surgeDialect: SurgeDialect {
+        self == .surfboard ? .surfboard : .surge
     }
 
     init?(target: ClientTarget) {
         switch target {
         case .clash: self = .stash
         case .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing: self = .clash
+        case .pharos: self = .pharos
         case .surge, .surgeMac: self = .surge
         case .shadowrocket: self = .shadowrocket
         case .loon: self = .loon
@@ -127,7 +155,8 @@ enum LANSubscriptionFormat: String, CaseIterable, Identifiable, Equatable {
         case .hiddify: self = .hiddify
         case .singBox: self = .singBox
         case .egern: self = .egern
-        case .v2box, .anywhere: return nil
+        case .v2box: self = .v2ray
+        case .anywhere: return nil
         }
     }
 }
@@ -155,11 +184,14 @@ enum LANSubscriptionTargetResolver {
         if agent.contains("sing-box") || agent.contains("singbox") { return .singBox }
         if agent.contains("stash") { return .stash }
         if agent.contains("karing") { return .clash }
+        if agent.contains("pharos") { return .pharos }
         if agent.contains("openclash") || agent.contains("nikki") || agent.contains("clash") || agent.contains("mihomo") || agent.contains("stash") { return .clash }
         if agent.contains("surfboard") { return .surfboard }
         if agent.contains("surge") { return .surge }
         if agent.contains("loon") { return .loon }
         if agent.contains("egern") { return .egern }
+        // "v2rayN/7.x" on Windows, "v2rayNG/2.3.15" on Android (seen on device).
+        if agent.contains("v2rayn") || agent.contains("v2box") { return .v2ray }
         throw LANSubscriptionRoutingError.unknownUserAgent
     }
 
@@ -174,6 +206,7 @@ enum LANSubscriptionTargetResolver {
         "clash-mi": .clash,
         "clashmi": .clash,
         "karing": .clash,
+        "pharos": .pharos,
         "clash-verge": .clash,
         "clashverge": .clash,
         "clashmac": .clash,
@@ -196,7 +229,11 @@ enum LANSubscriptionTargetResolver {
         "hiddify": .hiddify,
         "sing-box": .singBox,
         "singbox": .singBox,
-        "egern": .egern
+        "egern": .egern,
+        "v2ray": .v2ray,
+        "v2rayng": .v2ray,
+        "v2rayn": .v2ray,
+        "v2box": .v2ray
     ]
 
     private static func normalized(_ value: String?) -> String? {

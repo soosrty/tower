@@ -695,8 +695,12 @@ private struct RuleCustomizationSheet: View {
             .navigationDestination(for: RuleCustomizationRoute.self) { route in
                 switch route {
                 case .group(let name):
+                    // The detail page confirms on its own: an alert attached to
+                    // this list cannot appear while the page is pushed on top,
+                    // so the tap looked dead until the user went back.
                     RuleGroupDetailView(scheme: scheme, groupName: name) { group in
-                        requestDeletion(of: group)
+                        if path.last == .group(group.name) { path.removeLast() }
+                        model.deleteRuleGroup(named: group.name, for: scheme)
                     }
                 }
             }
@@ -707,6 +711,15 @@ private struct RuleCustomizationSheet: View {
                             toggleRuleGroupEmojiVisibilityAfterMenuDismiss()
                         } label: {
                             Label(model.ruleGroupEmojisAreEnabled(for: scheme) ? "隐藏 Emoji" : "显示 Emoji", systemImage: "face.smiling")
+                        }
+                        // Imported schemes only: the bundled ones all carry emoji.
+                        if !scheme.isBundled, model.ruleGroupEmojisAreEnabled(for: scheme) {
+                            Button {
+                                toggleRuleGroupEmojiAutofillAfterMenuDismiss()
+                            } label: {
+                                Label(model.ruleGroupEmojiAutofillEnabled(for: scheme) ? "不再自动补全 Emoji" : "自动补全 Emoji",
+                                      systemImage: "wand.and.stars")
+                            }
                         }
                         Button {
                             networkSettingsEditor = model.customizableScheme(for: scheme)
@@ -836,6 +849,19 @@ private struct RuleCustomizationSheet: View {
         path = []
         draftGroupOrder = []
         model.resetRuleCustomization(for: scheme)
+    }
+
+    private func toggleRuleGroupEmojiAutofillAfterMenuDismiss() {
+        let enabled = !model.ruleGroupEmojiAutofillEnabled(for: scheme)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            guard !Task.isCancelled else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                model.setRuleGroupEmojiAutofill(enabled, for: scheme)
+            }
+        }
     }
 
     private func toggleRuleGroupEmojiVisibilityAfterMenuDismiss() {
@@ -1783,11 +1809,34 @@ struct OrderedPolicyCandidateSections: View {
     @EnvironmentObject private var model: AppModel
     @Binding var selected: [String]
     let options: [String]
+    /// An imported profile's own groups, kept apart so the general-purpose
+    /// targets stay at the top. Already filtered to choices without a loop.
+    var otherOptions: [String] = []
     let scheme: RuleScheme
     @State private var showsAddCandidate = false
 
     private var available: [String] {
         options.filter { !selected.contains($0) }
+    }
+
+    private var availableOthers: [String] {
+        otherOptions.filter { !selected.contains($0) && !options.contains($0) }
+    }
+
+    private func candidateRow(_ policy: String) -> some View {
+        Button {
+            selected.append(policy)
+            showsAddCandidate = false
+        } label: {
+            HStack(spacing: 12) {
+                policyEmoji(policy)
+                Text(policyTitle(policy))
+                    .foregroundStyle(.primary)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SelectionIndicatorButtonStyle())
     }
 
     var body: some View {
@@ -1824,20 +1873,20 @@ struct OrderedPolicyCandidateSections: View {
                     List {
                         Section {
                             ForEach(available, id: \.self) { policy in
-                                Button {
-                                    selected.append(policy)
-                                    showsAddCandidate = false
-                                } label: {
-                                    HStack(spacing: 12) {
-                                        policyEmoji(policy)
-                                        Text(policyTitle(policy))
-                                            .foregroundStyle(.primary)
-                                        Spacer()
-                                    }
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(SelectionIndicatorButtonStyle())
+                                candidateRow(policy)
                             }
+                        }
+                        if !availableOthers.isEmpty {
+                            Section {
+                                ForEach(availableOthers, id: \.self) { policy in
+                                    candidateRow(policy)
+                                }
+                            } header: {
+                                Text("其他策略组")
+                            } footer: {
+                                Text("来自导入的配置。已经引用当前组的组不会列出，避免循环引用。")
+                            }
+                            .accessibilityIdentifier("policy-candidate-others")
                         }
                         Section {
                             NavigationLink {
@@ -1938,42 +1987,9 @@ private struct SaveCustomizedSchemeSheet: View {
 
 enum RulePolicyPresentation {
     static func emoji(for name: String, kind: RuleSchemeGroup.Kind, inferFromName: Bool = true) -> String {
-        if let first = name.trimmingCharacters(in: .whitespacesAndNewlines).first,
-           isEmoji(first) {
-            return String(first)
-        }
+        if let leading = PolicyGroupEmoji.leading(in: name) { return leading }
         guard inferFromName else { return "" }
-        let key = nameWithoutLeadingEmoji(name).lowercased()
-        let mappings: [(needles: [String], emoji: String)] = [
-            (["节点选择", "proxy"], "🚀"),
-            (["手动切换", "manual"], "🎛️"),
-            (["自动选择", "url-test"], "♻️"),
-            (["全球直连", "direct"], "🎯"),
-            (["广告拦截", "reject"], "🛑"),
-            (["应用净化"], "🍃"),
-            (["漏网之鱼", "final"], "🐟"),
-            (["香港", "hong kong"], "🇭🇰"),
-            (["日本", "japan"], "🇯🇵"),
-            (["美国", "united states"], "🇺🇸"),
-            (["狮城", "新加坡", "singapore"], "🇸🇬"),
-            (["台湾", "taiwan"], "🇹🇼"),
-            (["韩国", "korea"], "🇰🇷"),
-            (["openai", "chatgpt", "ai 服务"], "🤖"),
-            (["gemini"], "🔷"),
-            (["telegram"], "✈️"),
-            (["youtube"], "📹"),
-            (["netflix", "奈飞"], "🎞️"),
-            (["disney"], "🧸"),
-            (["apple"], "🍎"),
-            (["microsoft"], "🪟"),
-            (["国外媒体", "流媒体"], "🌍"),
-        ]
-        if let match = mappings.first(where: { mapping in
-            mapping.needles.contains(where: key.contains)
-        }) {
-            return match.emoji
-        }
-        return kind == .urlTest ? "⚡️" : "🧩"
+        return PolicyGroupEmoji.recognized(for: name) ?? PolicyGroupEmoji.fallback(for: kind)
     }
 
     private static func isEmoji(_ character: Character) -> Bool {

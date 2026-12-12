@@ -16,6 +16,8 @@ enum ManualNodeValidationError: LocalizedError, Equatable {
     case unsupportedProtocol
     case incompleteSSH
     case incompleteTrustTunnel
+    case invalidTrustTunnelAuthKey
+    case trustTunnelAuthKeyNeedsSNI
 
     var errorDescription: String? {
         switch self {
@@ -34,6 +36,8 @@ enum ManualNodeValidationError: LocalizedError, Equatable {
         case .unsupportedProtocol: String(localized: "该协议请改用协议链接导入")
         case .incompleteSSH: String(localized: "SSH 需要用户名，以及密码或私钥")
         case .incompleteTrustTunnel: String(localized: "TrustTunnel 需要用户名和密码")
+        case .invalidTrustTunnelAuthKey: String(localized: "客户端随机数认证密钥必须是偶数位的十六进制")
+        case .trustTunnelAuthKeyNeedsSNI: String(localized: "使用客户端随机数认证密钥时，服务器是 IP 地址就必须填写 SNI")
         }
     }
 }
@@ -67,6 +71,12 @@ struct ManualNodeDraft: Equatable {
 
     var masque: MASQUEOptions?
     private var masqueUDP: Bool?
+    /// The form has no ShadowTLS fields. Editing a wrapped SS / Snell node
+    /// must keep the wrapper as it was; dropping it saved a plain node that
+    /// exported without the ShadowTLS password and could not connect.
+    private var shadowTLS: ShadowTLSOptions?
+    private var shadowTLSUDPRelay: Bool?
+    private var shadowTLSFingerprint: String?
     var kind: ProxyKind = .shadowsocks
     var name = ""
     var server = ""
@@ -88,6 +98,8 @@ struct ManualNodeDraft: Equatable {
     var sshHostKey = ""
     /// TrustTunnel over HTTP/3 instead of HTTP/2.
     var trustTunnelQUIC = false
+    /// TrustTunnel `client_random_auth_key`, hex. Empty means none.
+    var trustTunnelAuthKey = ""
     var wireGuardPrivateKey = ""
     var wireGuardPublicKey = ""
     var wireGuardPreSharedKey = ""
@@ -111,6 +123,8 @@ struct ManualNodeDraft: Equatable {
     var alpn = ""
     var realityPublicKey = ""
     var realityShortID = ""
+    /// Mihomo's `support-x25519mlkem768` (issue #57); off keeps its default.
+    var realitySupportsX25519MLKEM768 = false
     var certificateFingerprint = ""
     var fingerprint = "chrome"
     var flow = ""
@@ -158,6 +172,7 @@ struct ManualNodeDraft: Equatable {
         alpn: String = "",
         realityPublicKey: String = "",
         realityShortID: String = "",
+        realitySupportsX25519MLKEM768: Bool = false,
         certificateFingerprint: String = "",
         fingerprint: String = "chrome",
         flow: String = "",
@@ -203,6 +218,7 @@ struct ManualNodeDraft: Equatable {
         self.alpn = alpn
         self.realityPublicKey = realityPublicKey
         self.realityShortID = realityShortID
+        self.realitySupportsX25519MLKEM768 = realitySupportsX25519MLKEM768
         self.certificateFingerprint = certificateFingerprint
         self.fingerprint = fingerprint
         self.flow = flow
@@ -222,9 +238,15 @@ struct ManualNodeDraft: Equatable {
     init(node: ProxyNode) {
         masque = node.masque
         masqueUDP = node.udpRelayEnabled
+        if node.shadowTLS != nil {
+            shadowTLS = node.shadowTLS
+            shadowTLSUDPRelay = node.udpRelayEnabled
+            shadowTLSFingerprint = node.fingerprint
+        }
         sshPrivateKey = node.ssh?.privateKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         sshHostKey = node.ssh?.hostKeys.first ?? ""
         trustTunnelQUIC = node.trustTunnel?.quic ?? false
+        trustTunnelAuthKey = node.trustTunnel?.clientRandomAuthKey ?? ""
         kind = node.kind
         name = node.name
         server = node.server
@@ -257,6 +279,7 @@ struct ManualNodeDraft: Equatable {
         alpn = node.alpn ?? ""
         realityPublicKey = node.realityPublicKey ?? ""
         realityShortID = node.realityShortID ?? ""
+        realitySupportsX25519MLKEM768 = node.realitySupportsX25519MLKEM768 == true
         certificateFingerprint = node.certificateFingerprint ?? ""
         fingerprint = node.fingerprint ?? "chrome"
         flow = node.flow ?? ""
@@ -390,6 +413,12 @@ struct ManualNodeDraft: Equatable {
         }
         if kind == .trustTunnel, normalizedUsername.isEmpty || normalizedSecret.isEmpty {
             throw ManualNodeValidationError.incompleteTrustTunnel
+        }
+        let normalizedTrustTunnelAuthKey = trustTunnelAuthKey
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if kind == .trustTunnel, !normalizedTrustTunnelAuthKey.isEmpty,
+           !TrustTunnelOptions.isValidClientRandomAuthKey(normalizedTrustTunnelAuthKey) {
+            throw ManualNodeValidationError.invalidTrustTunnelAuthKey
         }
         let trimmedWGPrivateKey = wireGuardPrivateKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedWGPublicKey = wireGuardPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -537,12 +566,25 @@ struct ManualNodeDraft: Equatable {
             wireGuardPersistentKeepalive: kind == .wireguard ? Int(wireGuardPersistentKeepalive) : nil,
             wireGuardDNS: kind == .wireguard ? wireGuardDNS.nilIfBlank : nil,
             rawURI: "",
+            realitySupportsX25519MLKEM768: usesReality && realitySupportsX25519MLKEM768 ? true : nil,
             ssh: kind == .ssh ? SSHOptions(
                 privateKey: normalizedSSHKey.isEmpty ? nil : normalizedSSHKey + "\n",
                 hostKeys: normalizedSSHHostKey.isEmpty ? [] : [normalizedSSHHostKey]
             ) : nil,
-            trustTunnel: kind == .trustTunnel ? TrustTunnelOptions(quic: trustTunnelQUIC) : nil
+            trustTunnel: kind == .trustTunnel ? TrustTunnelOptions(
+                quic: trustTunnelQUIC,
+                clientRandomAuthKey: normalizedTrustTunnelAuthKey.isEmpty ? nil : normalizedTrustTunnelAuthKey
+            ) : nil
         )
+        if let shadowTLS, [.shadowsocks, .snell].contains(kind) {
+            node.plugin = "shadow-tls"
+            node.shadowTLS = shadowTLS
+            node.udpRelayEnabled = shadowTLSUDPRelay
+            node.fingerprint = shadowTLSFingerprint
+        }
+        if kind == .trustTunnel, node.trustTunnel?.clientRandomAuthKey != nil, !node.sendsTrustTunnelSNI {
+            throw ManualNodeValidationError.trustTunnelAuthKeyNeedsSNI
+        }
         node.rawURI = ProxyNodeShareLinkGenerator().link(for: node)
         if kind == .masque, !node.hasSupportedMASQUEFields {
             throw ManualNodeValidationError.unsupportedProtocol

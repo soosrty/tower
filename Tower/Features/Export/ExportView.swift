@@ -218,6 +218,7 @@ struct ExportView: View {
                         contentMode: model.exportContentMode(for: model.selectedTarget),
                         isImporting: isImporting,
                         isDisabled: configuration?.hasExportableProxies != true,
+                        isMenuDisabled: configuration?.hasExportableProxies != true,
                         importAction: {
                             guard let configuration else { return }
                             Task { await importConfiguration(configuration) }
@@ -1620,6 +1621,7 @@ private struct ImportActionBar: View {
     let contentMode: ExportContentMode
     let isImporting: Bool
     let isDisabled: Bool
+    var isMenuDisabled: Bool? = nil
     let importAction: () -> Void
     let shareAction: () -> Void
     let copyAction: () -> Void
@@ -1679,7 +1681,7 @@ private struct ImportActionBar: View {
                     )
             }
             .buttonStyle(ResponsivePressButtonStyle())
-            .disabled(isDisabled || isImporting)
+            .disabled((isMenuDisabled ?? isDisabled) || isImporting)
             .accessibilityLabel("其他导入方式")
         }
         .padding(.horizontal, TowerTheme.pagePadding)

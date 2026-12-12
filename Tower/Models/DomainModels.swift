@@ -273,6 +273,11 @@ struct SubscriptionUsage: Codable, Hashable, Sendable {
             default: break
             }
         }
+        // Online subconverter instances answer `upload=0; download=1; total=1`
+        // whenever the airport's own header did not reach them. A one-byte plan
+        // is never real, and treating it as one shows the plan as used up while
+        // also stopping the quota probe that would find the true numbers.
+        if usage.totalBytes == 1, usage.expiresAt == nil { return nil }
         return matched ? usage : nil
     }
 
@@ -417,6 +422,39 @@ enum ProxyIconDescriptor: Equatable, Sendable {
     }
 }
 
+/// Keeps the spelling of a protocol this build does not know. A newer build
+/// can write nodes of a protocol added later, to iCloud or before a downgrade;
+/// here they read as `.unknown` (listed, never exported) and are written back
+/// unchanged, so a sync from this device does not break the newer one's node.
+@propertyWrapper
+struct ProxyKindStorage: Codable, Hashable {
+    private var kind: ProxyKind
+    private var unrecognizedRawValue: String?
+
+    init(wrappedValue: ProxyKind) {
+        kind = wrappedValue
+    }
+
+    var wrappedValue: ProxyKind {
+        get { kind }
+        set {
+            kind = newValue
+            unrecognizedRawValue = nil
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(String.self)
+        kind = ProxyKind(rawValue: rawValue) ?? .unknown
+        unrecognizedRawValue = ProxyKind(rawValue: rawValue) == nil ? rawValue : nil
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(unrecognizedRawValue ?? kind.rawValue)
+    }
+}
+
 enum ProxyKind: String, Codable, CaseIterable, Identifiable {
     case shadowsocks = "ss"
     case shadowsocksR = "ssr"
@@ -439,6 +477,13 @@ enum ProxyKind: String, Codable, CaseIterable, Identifiable {
     /// AdGuard's TrustTunnel: HTTP/2 over TLS, or HTTP/3 with `quic`.
     case trustTunnel = "trusttunnel"
     case unknown
+
+    /// A protocol added by a newer build must not make the whole snapshot
+    /// unreadable here; `ProxyNode` keeps its spelling (`ProxyKindStorage`).
+    init(from decoder: Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(String.self)
+        self = ProxyKind(rawValue: rawValue) ?? .unknown
+    }
 
     var id: String { rawValue }
 
@@ -526,6 +571,18 @@ struct SSHOptions: Codable, Hashable {
 /// TrustTunnel runs over HTTP/2 + TLS unless `quic` selects HTTP/3.
 struct TrustTunnelOptions: Codable, Hashable {
     var quic: Bool = false
+    /// Hex key matching a `client_random_auth_key` rule in the server's
+    /// rules.toml (TrustTunnel 1.3.0-beta.2+). The client derives its TLS
+    /// client random from it and the SNI, so a server that requires it
+    /// refuses any client without it. Only Surge iOS 6 / Mac 6.12 betas
+    /// have the field (`client-random-auth-key`); every other client must
+    /// skip the node rather than drop the key.
+    var clientRandomAuthKey: String?
+
+    /// Hex with an even number of digits, as the server's rule expects.
+    static func isValidClientRandomAuthKey(_ value: String) -> Bool {
+        !value.isEmpty && value.count.isMultiple(of: 2) && value.allSatisfy { $0.isASCII && $0.isHexDigit }
+    }
 }
 
 /// MASQUE has incompatible wire dialects. Never infer CONNECT-IP from a
@@ -556,7 +613,7 @@ struct MASQUEOptions: Codable, Hashable {
 struct ProxyNode: Identifiable, Codable, Hashable {
     let id: UUID
     var sourceID: UUID?
-    var kind: ProxyKind
+    @ProxyKindStorage var kind: ProxyKind
     var name: String
     var server: String
     var port: Int
@@ -588,6 +645,12 @@ struct ProxyNode: Identifiable, Codable, Hashable {
     /// SNI, which looks fine and never connects.
     var realityPublicKey: String?
     var realityShortID: String?
+    /// Mihomo's `reality-opts.support-x25519mlkem768`. Mihomo strips the
+    /// X25519MLKEM768 key share by default for old REALITY servers; newer Xray
+    /// servers that require it then fail authentication (issue #57). Only
+    /// `true` is meaningful, and it is never inferred: forcing it everywhere
+    /// would break the old servers the default exists for.
+    var realitySupportsX25519MLKEM768: Bool?
     /// SHA-256 fingerprint of the server certificate. This is deliberately
     /// separate from `fingerprint`, which is the browser-style uTLS ClientHello
     /// name (`chrome`, `safari`, ...). Mihomo and Shadowrocket accept both and
@@ -650,6 +713,10 @@ struct ProxyNode: Identifiable, Codable, Hashable {
     var isSubscriptionMetadata: Bool?
     /// User-selected region. Optional for existing snapshots; never changes credentials.
     var countryOverride: String? = nil
+    /// The server name a Clash profile's `hosts:` remapped to `server`.
+    /// Refresh matching keys on it, so a rotated entry address does not drop
+    /// the user's exclusions.
+    var hostsSourceServer: String? = nil
 
     init(
         id: UUID = UUID(),
@@ -707,6 +774,7 @@ struct ProxyNode: Identifiable, Codable, Hashable {
         rawURI: String,
         isSubscriptionMetadata: Bool? = nil,
         vlessEncryption: String? = nil,
+        realitySupportsX25519MLKEM768: Bool? = nil,
         ssh: SSHOptions? = nil,
         trustTunnel: TrustTunnelOptions? = nil
     ) {
@@ -727,7 +795,7 @@ struct ProxyNode: Identifiable, Codable, Hashable {
         self.shadowTLS = shadowTLS
         self.masque = masque
         self.tls = tls
-        self.sni = sni
+        self.sni = Self.normalizedSNI(sni)
         self.hostHeader = hostHeader
         self.path = path
         self.alpn = alpn
@@ -765,6 +833,7 @@ struct ProxyNode: Identifiable, Codable, Hashable {
         self.rawURI = rawURI
         self.isSubscriptionMetadata = isSubscriptionMetadata
         self.vlessEncryption = vlessEncryption
+        self.realitySupportsX25519MLKEM768 = realitySupportsX25519MLKEM768
         self.ssh = ssh
         self.trustTunnel = trustTunnel
     }
@@ -827,7 +896,9 @@ struct ProxyNode: Identifiable, Codable, Hashable {
             fields.append(contentsOf: ["ssh", ssh.privateKey ?? "", ssh.privateKeyPassphrase ?? "",
                                       ssh.hostKeys.joined(separator: "\n"), ssh.hostKeyAlgorithms.joined(separator: ",")])
         }
-        if let trustTunnel { fields.append(contentsOf: ["trusttunnel", trustTunnel.quic ? "quic" : "h2"]) }
+        if let trustTunnel {
+            fields.append(contentsOf: ["trusttunnel", trustTunnel.quic ? "quic" : "h2", trustTunnel.clientRandomAuthKey ?? ""])
+        }
         return fields.joined(separator: "\u{1F}")
     }
 
@@ -857,6 +928,34 @@ struct ProxyNode: Identifiable, Codable, Hashable {
     /// the same here is what the node was always going to send on the wire.
     /// Clash and Shadowrocket quietly normalise it; Surge rejects the whole
     /// profile with "字段 `ws-path` 的值无效".
+    /// Some share-link generators (ArgoSBX among them) write the REALITY
+    /// target as `sni=http://example.com`. Surge strips the scheme; mihomo
+    /// builds `https://http:%2F%2Fexample.com/...` for XHTTP and never dials,
+    /// and a TLS client would send the scheme in the ClientHello (issue #59).
+    /// Only an http(s) URL is reduced to its host; anything else is kept.
+    static func normalizedSNI(_ value: String?) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lowered = trimmed.lowercased()
+        guard lowered.hasPrefix("http://") || lowered.hasPrefix("https://"),
+              let host = URLComponents(string: trimmed)?.host, !host.isEmpty else { return value }
+        return host
+    }
+
+    /// The same node with its SNI normalized; for nodes saved before
+    /// `normalizedSNI` existed.
+    var withNormalizedSNI: ProxyNode {
+        var node = self
+        node.sni = Self.normalizedSNI(sni)
+        return node
+    }
+
+    /// Xray VLESS encryption (`mlkem768x25519plus.…`), which only servers
+    /// that also accept X25519MLKEM768 in REALITY can run.
+    var usesVLESSMLKEMEncryption: Bool {
+        kind == .vless && (vlessEncryption?.lowercased().hasPrefix("mlkem768x25519plus.") ?? false)
+    }
+
     var exportablePath: String? {
         guard let path, !path.isEmpty else { return nil }
         return path.hasPrefix("/") ? path : "/" + path
@@ -930,6 +1029,15 @@ struct ProxyNode: Identifiable, Codable, Hashable {
             return nil
         }
         return serverName
+    }
+
+    /// TrustTunnel's client-random auth key is derived with the SNI, so the
+    /// node must send one: an explicit `sni`, or a hostname as the server.
+    var sendsTrustTunnelSNI: Bool {
+        if let sni = sni?.trimmingCharacters(in: .whitespacesAndNewlines), !sni.isEmpty {
+            return sni.lowercased() != "off"
+        }
+        return !Self.isIPAddress(server)
     }
 
     private static func isIPAddress(_ value: String) -> Bool {
@@ -1264,6 +1372,13 @@ struct RulePreset: Identifiable, Codable, Hashable {
 }
 
 enum ClientTarget: String, CaseIterable, Identifiable, Codable {
+    /// Only the selected client is stored as a target; a client added by a
+    /// newer build falls back to the default instead of failing the snapshot.
+    init(from decoder: Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(String.self)
+        self = ClientTarget(rawValue: rawValue) ?? .surge
+    }
+
     case surge
     case surgeMac = "surge-mac"
     case clash
@@ -1282,6 +1397,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
     case flClash = "flclash"
     case mihomoParty = "mihomo-party"
     case karing
+    case pharos
 
     var id: String { rawValue }
 
@@ -1294,7 +1410,9 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .clashVerge: "Clash Verge"
         case .clashMac: "ClashMac"
         case .flClash: "FlClash"
-        case .mihomoParty: "Mihomo Party"
+        // Renamed from Mihomo Party (mihomo-party-org/clash-party, 2.0.3).
+        // The raw value and asset name stay so saved selections still decode.
+        case .mihomoParty: "Clash Party"
         case .shadowrocket: "Shadowrocket"
         case .loon: "Loon"
         case .quanx: "QuanX"
@@ -1305,6 +1423,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "sing-box MT"
         case .clashMi: "Clash Mi"
         case .karing: "Karing"
+        case .pharos: "Pharos Pro"
         }
     }
 
@@ -1323,6 +1442,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "sing-box JSON"
         case .clashMi: "Mihomo YAML"
         case .karing: "Clash YAML"
+        case .pharos: "Clash.Meta YAML"
         }
     }
 
@@ -1341,6 +1461,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "shippingbox.fill"
         case .clashMi: "cat.circle.fill"
         case .karing: "link.circle.fill"
+        case .pharos: "drop.circle.fill"
         }
     }
 
@@ -1366,6 +1487,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "ClientSingBox"
         case .clashMi: "ClientClashMi"
         case .karing: "ClientKaring"
+        case .pharos: "ClientPharos"
         }
     }
 
@@ -1394,6 +1516,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "shippingbox.fill"
         case .clashMi: "cat.fill"
         case .karing: "link"
+        case .pharos: "drop.fill"
         }
     }
 
@@ -1412,15 +1535,16 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         case .singBox: "334854"
         case .clashMi: "224D7A"
         case .karing: "5367F7"
+        case .pharos: "3A7BE8"
         }
     }
 
     /// Whether the client has fields for REALITY's public key and short id.
     ///
-    /// Only Surge does not: its producer raises `reality is unsupported`
-    /// outright, and it takes no VLESS at all, which is the only protocol
-    /// Tower sees REALITY on. Everything else carries it, Shadowrocket
-    /// included.
+    /// Only Surge lacks them in general: Surge iOS 6.0 / Mac 6.12 carry
+    /// REALITY on the `vless` policy alone, checked by
+    /// `ConfigurationGenerator.surgeAcceptsVLESS`, never through this flag.
+    /// Everything else carries it, Shadowrocket included.
     var expressesReality: Bool {
         self != .surge && self != .surgeMac
     }
@@ -1430,9 +1554,9 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
         self == .hiddify || self == .singBox
     }
 
-    /// Stash, Clash, Clash Mi and Karing all consume complete Clash YAML.
+    /// Stash, Clash, Clash Mi, Karing and Pharos Pro all consume complete Clash YAML.
     var usesClashFormat: Bool {
-        [.clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing].contains(self)
+        [.clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing, .pharos].contains(self)
     }
 
     /// Clients that can reference an airport's node resource from inside a
@@ -1443,7 +1567,8 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
     /// sing-box, so it must not be emitted for sing-box MT or Hiddify.
     var supportsEmbeddedRemoteSubscriptions: Bool {
         switch self {
-        case .clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing, .surge, .surgeMac, .loon, .quanx, .egern:
+        // Pharos Pro shows `proxy-providers` as 代理集合 (1.8.7 build 22 onwards).
+        case .clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing, .pharos, .surge, .surgeMac, .loon, .quanx, .egern:
             true
         case .shadowrocket, .hiddify, .v2box, .singBox, .anywhere:
             false
@@ -1452,7 +1577,7 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
 
     var fileExtension: String {
         switch self {
-        case .clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing, .egern: "yaml"
+        case .clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi, .karing, .pharos, .egern: "yaml"
         case .hiddify, .singBox: "json"
         case .v2box, .anywhere: "txt"
         default: "conf"
@@ -1462,7 +1587,8 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
     var supportsDirectConfigurationImport: Bool {
         // Quantumult X has no public full-profile install scheme. V2Box
         // publishes only a node-subscription route, not a complete profile
-        // schema with Tower's rules and policy groups.
+        // schema with Tower's rules and policy groups. Pharos Pro gained
+        // `pharos://install-config` in 1.8.8; see `ClientImportURLBuilder`.
         switch self {
         case .quanx, .v2box, .clashMac, .anywhere: false
         default: true
@@ -1504,15 +1630,35 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
             : String(localized: "用文件导出到 \(name)")
     }
 
+    /// Flip once sing-box MT ships a stable 1.15 core (see `supports`).
+    static let singBoxSupportsMASQUE = false
+
     func supports(_ kind: ProxyKind) -> Bool {
         // Other clients may implement a different MASQUE dialect.
         if kind == .masque {
+            // sing-box's `masque-client` endpoint arrived in 1.15.0-alpha.7.
+            // sing-box MT on the App Store still runs 1.14 and rejects the
+            // whole profile on an unknown endpoint type, so it stays off until
+            // `singBoxSupportsMASQUE` is flipped for a stable 1.15 release.
+            if self == .singBox { return ClientTarget.singBoxSupportsMASQUE }
+            // Pharos Pro listed MASQUE among its new node types in 1.8.8 (19).
             return [.surge, .surgeMac, .clashApple, .clashVerge, .clashMac,
-                    .flClash, .mihomoParty, .clashMi, .shadowrocket, .singBox].contains(self)
+                    .flClash, .mihomoParty, .clashMi, .pharos, .shadowrocket].contains(self)
         }
         return switch self {
         case .clash, .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi:
             kind != .unknown
+        case .pharos:
+            // Pharos Pro has no public protocol table. These are the types its
+            // App Store description and TestFlight notes name for imported
+            // Clash.Meta profiles: SS (with simple-obfs), SSR, VMess, VLESS
+            // (Xray), Trojan, HTTP(S), SOCKS5, Hysteria, Hysteria 2, TUIC,
+            // AnyTLS, WireGuard (1.8.0 build 11), and SSH, MASQUE and
+            // TrustTunnel (1.8.8 build 19). Snell is never mentioned, so it is
+            // skipped and counted rather than guessed.
+            [.shadowsocks, .shadowsocksR, .vmess, .vless, .trojan, .hysteria,
+             .hysteria2, .tuic, .wireguard, .anytls, .socks5, .http, .ssh,
+             .masque, .trustTunnel].contains(kind)
         case .karing:
             // Karing documents these protocols for imported Clash profiles.
             // Snell is deliberately omitted: neither its current client guide
@@ -1524,7 +1670,10 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
             // TUIC but no Hysteria 1: Surge writes `tuic-v5` and has never
             // shipped a Hysteria 1 server type.
             // SSH and Trust Tunnel are documented policy types in the manual.
-            [.shadowsocks, .vmess, .trojan, .hysteria2, .tuic, .wireguard, .anytls, .snell, .socks5, .http,
+            // VLESS shipped in Surge iOS 6.0 / Mac 6.12 (2026-11-17/19,
+            // manual.nssurge.com/policies/vless.html); the transports and
+            // security it takes are `ConfigurationGenerator.surgeAcceptsVLESS`.
+            [.shadowsocks, .vmess, .vless, .trojan, .hysteria2, .tuic, .wireguard, .anytls, .snell, .socks5, .http,
              .ssh, .trustTunnel].contains(kind)
         case .shadowrocket:
             kind != .unknown
@@ -1533,12 +1682,13 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
             // skipped and counted rather than written as something else.
             [.shadowsocks, .shadowsocksR, .vmess, .vless, .trojan, .hysteria2, .wireguard, .anytls, .socks5, .http].contains(kind)
         case .quanx:
-            // No Hysteria 2: Quantumult X has no `hysteria2=` server type, and
-            // writing one fails the whole import with "配置文件语法错误". Its
-            // sample.conf documents ss2022, REALITY, vless-flow and AnyTLS but
-            // no Hysteria at all.
-            // TUIC and Hysteria 1 are absent for the same reason.
-            [.shadowsocks, .shadowsocksR, .vmess, .vless, .trojan, .anytls, .socks5, .http].contains(kind)
+            // Hysteria 2 arrived in Quantumult X 1.9.0 (App Store 2026-12-03).
+            // Older builds fail the whole import with "配置文件语法错误" on a
+            // `hysteria2=` line. sample.conf still has no Hysteria, so the
+            // syntax follows the TestFlight notes (t.me/QuanXNews/447, /452);
+            // see `ConfigurationGenerator.quanXNode`.
+            // TUIC and Hysteria 1 have no server type there.
+            [.shadowsocks, .shadowsocksR, .vmess, .vless, .trojan, .hysteria2, .anytls, .socks5, .http].contains(kind)
         case .hiddify:
             // Hiddify's shipped core rejects Snell and removed ShadowsocksR.
             // Skip and count them rather than creating unusable outbounds.
@@ -1551,8 +1701,10 @@ enum ClientTarget: String, CaseIterable, Identifiable, Codable {
             kind != .unknown && kind != .shadowsocksR && kind != .trustTunnel
         case .egern:
             // Egern's own producer lists tuic but no hysteria 1.
-            // SSH arrived in Egern 2.20; TrustTunnel is not a proxy type there.
-            [.shadowsocks, .vmess, .vless, .trojan, .hysteria2, .tuic, .wireguard, .anytls, .snell, .socks5, .http,
+            // SSH arrived in Egern 2.20, ShadowsocksR in 2.21 (stream
+            // ciphers only, see `egernAcceptsShadowsocksR`); TrustTunnel is
+            // not a proxy type there.
+            [.shadowsocks, .shadowsocksR, .vmess, .vless, .trojan, .hysteria2, .tuic, .wireguard, .anytls, .snell, .socks5, .http,
              .ssh].contains(kind)
         case .anywhere:
             [.vless, .hysteria2, .trojan, .anytls, .shadowsocks, .socks5].contains(kind)
@@ -1700,7 +1852,10 @@ enum ClientPlatform {
     }
 
     var defaultVisibleTargets: Set<ClientTarget> {
-        Set(defaultOrder.filter { self == .mac || ![.surgeMac, .clashVerge, .clashMac, .flClash, .mihomoParty].contains($0) })
+        // Pharos Pro is an iPhone and iPad client; the Mac list leaves it hidden.
+        Set(defaultOrder.filter {
+            self == .mac ? $0 != .pharos : ![.surgeMac, .clashVerge, .clashMac, .flClash, .mihomoParty].contains($0)
+        })
     }
 }
 
@@ -1729,6 +1884,7 @@ enum ClientTargetOrder {
         .egern,
         .clashMi,
         .karing,
+        .pharos,
         .clashVerge,
         .clashMac,
         .flClash,
@@ -1854,6 +2010,9 @@ struct AppSnapshot: Codable {
     /// Whether imported policy-group names keep their decorative leading emoji,
     /// keyed by scheme id. Missing entries preserve the source appearance.
     var ruleGroupEmojisEnabled: [String: Bool]?
+    /// Schemes whose groups without an emoji get a recognised one, keyed by
+    /// scheme id. New imports are on; schemes from before are off.
+    var ruleGroupEmojiAutofill: [String: Bool]?
     /// Nodes explicitly excluded from generated configurations. Optional keeps
     /// snapshots written before per-node selection backward compatible.
     var excludedNodeIDs: [UUID]?
@@ -1940,6 +2099,7 @@ struct AppSnapshot: Codable {
         selectedRuleGroups: [String: [String]]? = nil,
         ruleSchemeCustomizations: [String: RuleSchemeCustomization]? = nil,
         ruleGroupEmojisEnabled: [String: Bool]? = nil,
+        ruleGroupEmojiAutofill: [String: Bool]? = nil,
         excludedNodeIDs: [UUID]? = nil,
         nodeExportNameFilter: NodeExportNameFilter? = nil,
         customRuleFlows: [CustomRuleFlow]? = nil,
@@ -1977,6 +2137,7 @@ struct AppSnapshot: Codable {
         self.selectedRuleGroups = selectedRuleGroups
         self.ruleSchemeCustomizations = ruleSchemeCustomizations
         self.ruleGroupEmojisEnabled = ruleGroupEmojisEnabled
+        self.ruleGroupEmojiAutofill = ruleGroupEmojiAutofill
         self.excludedNodeIDs = excludedNodeIDs
         self.nodeExportNameFilter = nodeExportNameFilter
         self.customRuleFlows = customRuleFlows
@@ -2143,6 +2304,9 @@ struct GeneratedConfiguration {
     let profileName: String
     let contentMode: ExportContentMode
     let fileExtensionOverride: String?
+    /// Anywhere's AJSON form of `content`, served only to a client that asks
+    /// for it. Present only when it keeps nodes the share links cannot.
+    let anywhereAJSON: String?
 
     init(
         target: ClientTarget,
@@ -2156,8 +2320,10 @@ struct GeneratedConfiguration {
         remoteSourceCount: Int = 0,
         diagnostics: [String] = [],
         hasInvalidPolicyReferences: Bool = false,
-        skippedNodes: [SkippedExportNode] = []
+        skippedNodes: [SkippedExportNode] = [],
+        anywhereAJSON: String? = nil
     ) {
+        self.anywhereAJSON = anywhereAJSON
         self.diagnostics = diagnostics
         self.hasInvalidPolicyReferences = hasInvalidPolicyReferences
         self.target = target
@@ -2191,7 +2357,8 @@ struct GeneratedConfiguration {
             remoteSourceCount: remoteSourceCount,
             diagnostics: diagnostics,
             hasInvalidPolicyReferences: hasInvalidPolicyReferences,
-            skippedNodes: skippedNodes
+            skippedNodes: skippedNodes,
+            anywhereAJSON: anywhereAJSON
         )
     }
 }

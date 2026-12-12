@@ -39,7 +39,9 @@ struct TailnetConfigurationWriter {
         case .clash: .stash
         case .clashApple, .clashVerge, .clashMac, .flClash, .mihomoParty, .clashMi: .mihomo
         case .singBox: .singBox
-        case .shadowrocket, .loon, .quanx, .hiddify, .egern, .v2box, .anywhere, .karing: nil
+        // Pharos Pro signs in to Tailscale from its own home screen (1.8.8
+        // build 78); a profile-level Tailscale proxy is not documented.
+        case .shadowrocket, .loon, .quanx, .hiddify, .egern, .v2box, .anywhere, .karing, .pharos: nil
         }
     }
 
@@ -304,7 +306,8 @@ extension GeneratedConfiguration {
             remoteSourceCount: remoteSourceCount,
             diagnostics: diagnostics + extra,
             hasInvalidPolicyReferences: hasInvalidPolicyReferences,
-            skippedNodes: skippedNodes
+            skippedNodes: skippedNodes,
+            anywhereAJSON: anywhereAJSON
         )
     }
 }

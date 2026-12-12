@@ -53,7 +53,9 @@ python3 Scripts/update_acl4ssr_rules.py --latest \
 
 同一更新会为每个可转换列表生成一个 sing-box source-format v2 SRS：`DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD` 以及三种 CIDR 别名合并进一个二进制；CIDR 可不带参数或只带一个 `no-resolve`，其他附加参数会让完整 IP 类型族留在内联规则里。清单的 `coveredRuleTypes` 明确记录真正移入 SRS 的源类型，且 `inputRuleCount + residualRuleCount` 必须等于原规则总数。临时 source JSON 只用于编译，SRS 随后立即反编译并做语义等价检查；JSON 源文件和反编译文件都不会托管。
 
-MRS 与 SRS 最后都放到 `Rulesets/ACL4SSR/<提交号>/`，不随 App 打包。必须显式传入自己核验过的 Mihomo 与 sing-box 可执行文件；脚本分别检查 `-v` 和 `version` 输出，不会自动下载，也不会信任 PATH 里的同名命令。
+同一列表的 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD` 部分另编译成 `_singbox_domain.srs`，供 sing-box MT 的 DNS 规则按域名引用。更新器还生成 Loon（`_loon.list`）、Quantumult X（`_quanx.list`，每行写占位策略 `proxy`，由 `force-policy` 替换）和 Egern（`_egern.yaml`）格式的同内容列表，以及 `Tower_GEOIP_CN_loon.list`、`Tower_GEOIP_CN_quanx.list`、`Tower_catch_all_quanx.list` 三个固定内容文件。App 按随包文本独立复算每种格式覆盖的类型和条数，固定内容文件直接比对 SHA-256，任何一项不符就退回内联。
+
+MRS、SRS 与这些列表最后都放到 `Rulesets/ACL4SSR/<提交号>/`，不随 App 打包。必须显式传入自己核验过的 Mihomo 与 sing-box 可执行文件；脚本分别检查 `-v` 和 `version` 输出，不会自动下载，也不会信任 PATH 里的同名命令。
 
 二进制产物与引用它的 App manifest 必须分两个提交发布，避免 commit SHA 自引用：
 
@@ -71,7 +73,7 @@ MRS 与 SRS 最后都放到 `Rulesets/ACL4SSR/<提交号>/`，不随 App 打包�
    ```
 
    生成后 `ACL4SSR_manifest.json` 必须包含 `artifactCommit`】【，】【所有 MRS/SRS URL 都必须含该完整 SHA，不能再含 `/main/`。
-4. 推送引用清单和 App 代码的第二个提交后，全量回读所有远程 MRS/SRS并校验 SHA-256：
+4. 推送引用清单和 App 代码的第二个提交后，全量回读所有远程 MRS、SRS 与 Loon / QuanX / Egern 列表并校验 SHA-256：
 
    ```sh
    python3 Scripts/update_acl4ssr_rules.py --verify-published
@@ -89,6 +91,12 @@ python3 Scripts/update_acl4ssr_rules.py --revision <完整提交号> \
   --sing-box <sing-box 可执行文件路径> \
   --sing-box-version 1.14.2
 ```
+
+## 策略组图标
+
+`Scripts/update_policy_group_icons.py` 生成两样东西：`Tower/Resources/PolicyGroupIcons/PolicyGroupIcons_manifest.json`（Fluent Emoji 3D 的 Emoji → 图片路径索引，随 App 打包，图片本身由客户端从 jsDelivr 的固定提交读取）、`Rulesets/PolicyGroupIcons/<flag-icons 提交号>/` 下 187 张圆形国旗 PNG，以及 `Rulesets/PolicyGroupIcons/FluentCircle/` 下给 QuanX 的 144px 圆底图标（全部 Fluent Emoji 加 187 面国旗，约 17 MB，从 raw.githubusercontent.com 读取）。必须显式传入 `--rsvg <rsvg-convert 路径>`。
+
+国旗和规则集一样分两个提交发布：先不带 `--artifact-commit` 生成（清单里的国旗地址指向 `main`，App 只用 Fluent、地区组不写图标），只提交并推送 `Rulesets/PolicyGroupIcons/`；再用该提交号 `--artifact-commit <提交号>` 重新生成清单，提交 App 端，最后用 `--verify-published` 回读每一面国旗的 SHA-256。圆底图标同样两步：先推送 `Rulesets/PolicyGroupIcons/FluentCircle/`，再用 `--circle-commit <提交号>`（同时带上国旗的 `--artifact-commit`，否则国旗地址会退回 `main`）重新生成清单；未绑定时 QuanX 写 SF Symbols。`--verify-published` 会一起回读两组图片。
 
 ## 本地配置
 
@@ -146,6 +154,52 @@ bash Scripts/release_testflight_remote.sh --aqua \
 ```
 
 `--aqua` 直接执行当前机器上的归档和上传，不发起远程连接。上传成功后在 App Store Connect 核对构建处理状态、测试说明和群组可用性，不把上传成功当作外部测试审核通过。
+
+## 用 asc 发布 TestFlight（M4 / Air 本机，当前主流程）
+
+自 1.0.26 起 TestFlight 用 [asc](https://asccli.sh)（`brew install asc`，App Store Connect 命令行工具）上传和分发：本机没有 Distribution 证书，导出走 asc 配置的 App Store Connect API Key 云签名，上传、测试说明、外部群组和 Beta 审核也都由 asc 完成。`Scripts/release_testflight*.sh` 保留给 Mac mini M2 的远程备用流程。
+
+前置检查：`asc auth doctor` 显示默认 profile 完整、私钥在钥匙串中；App ID 用 `asc apps list --bundle-id com.jzb.tower` 查，团队 ID 按「本地配置」一节取，两者都只放在当前 Shell 变量里，不写进仓库。
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+APP_ID=<App Store Connect App ID>; TEAM=<团队 ID>
+OUT="$HOME/Builds/Tower-<版本>-<构建号>"; mkdir -p "$OUT"
+
+# 1. 两端归档（发布提交已推送，工作区干净，HEAD 与 origin/main 一致）
+asc xcode archive --project Tower.xcodeproj --scheme Tower --configuration Release \
+  --archive-path "$OUT/Tower-ios.xcarchive" \
+  --xcodebuild-flag=-destination --xcodebuild-flag=generic/platform=iOS \
+  --xcodebuild-flag=-allowProvisioningUpdates --xcodebuild-flag=DEVELOPMENT_TEAM=$TEAM
+asc xcode archive --project Tower.xcodeproj --scheme Tower --configuration Release \
+  --archive-path "$OUT/Tower-mac.xcarchive" \
+  --xcodebuild-flag=-destination --xcodebuild-flag="generic/platform=macOS,variant=Mac Catalyst" \
+  --xcodebuild-flag=-allowProvisioningUpdates --xcodebuild-flag=DEVELOPMENT_TEAM=$TEAM
+
+# 2. 导出（云签名；本机没有 Distribution 证书，必须带 -allowProvisioningUpdates）
+asc xcode export --archive-path "$OUT/Tower-ios.xcarchive" --ipa-path "$OUT/Tower.ipa" --team-id $TEAM \
+  --xcodebuild-flag=-allowProvisioningUpdates
+asc xcode export --archive-path "$OUT/Tower-mac.xcarchive" --pkg-path "$OUT/Tower.pkg" --team-id $TEAM \
+  --xcodebuild-flag=-allowProvisioningUpdates
+
+# 3. 上传、等处理、写测试说明、加入外部群组「测试」并提交 Beta 审核
+asc publish testflight --app $APP_ID --ipa "$OUT/Tower.ipa" \
+  --group "测试" --test-notes "$(cat "$OUT/test-notes.txt")" --locale zh-Hans --wait --submit --confirm
+asc publish testflight --app $APP_ID --pkg "$OUT/Tower.pkg" --platform MAC_OS \
+  --version <版本> --build-number <构建号> \
+  --group "测试" --test-notes "$(cat "$OUT/test-notes.txt")" --locale zh-Hans --wait --submit --confirm
+
+# 4. 回读
+asc status --app $APP_ID
+```
+
+- 导出报 `PLA Update available` 时，是 Apple 开发者计划许可协议有更新：由账户持有人在 developer.apple.com/account 接受后重试即可，不需要重新归档（1.0.31 遇到）。随后的 `No signing certificate "iOS Distribution" found` 是同一原因。
+- 测试说明不能含 Emoji，App Store Connect 会拒收（1.0.30 遇到 🌐 🤖）；用文字描述图标。
+- 内部群组自动接收新构建，手动添加会被拒绝，只需处理外部群组。
+- 上传前核对归档里的 Bundle ID、版本、构建号；Mac 包须含 arm64 与 x86_64。
+- 归档、导出包、日志和回执留在 `~/Builds/`，不进仓库。
+- 版本已在 App Store 上架（`asc status` 的 appstore.state 为 READY_FOR_DISTRIBUTION）后必须先递增 MARKETING_VERSION。
+- Mac 直接分发（GitHub / Homebrew）不能用 API Key：用同一 Mac 归档以 `developer-id` 方式导出并公证，需要 Xcode ▸ Settings ▸ Accounts 已登录，见文首与「Mac Homebrew 分发」。
 
 ## Mac mini M2 备用发布：一条命令
 

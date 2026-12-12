@@ -5,8 +5,8 @@ This fork's `ios16` branch tracks the upstream source while keeping an iOS 16.0 
 ## Current upstream baseline
 
 - Repository: https://github.com/pengchujin/tower
-- Commit: `20f67e914f74640b5210ec0de1da21e3978d1965`
-- Source version: 1.0.30 (69)
+- Commit: `78abbbc9f171bb3b265e012ce619e10c8cd5d800`
+- Source version: 1.0.34 (84)
 - No application data, API tokens, signing certificates, or provisioning profiles are included in the repository.
 
 ## Compatibility changes
